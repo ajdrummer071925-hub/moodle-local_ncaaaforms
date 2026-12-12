@@ -23,6 +23,9 @@ namespace local_ncaaaforms;
  * @category   test
  * @copyright  2026 Anthony Josh B. Martinez
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_ncaaaforms\kpi
+ * @covers     \local_ncaaaforms\cloevidence
+ * @covers     \local_ncaaaforms\loop
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\kpi::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\cloevidence::class)]

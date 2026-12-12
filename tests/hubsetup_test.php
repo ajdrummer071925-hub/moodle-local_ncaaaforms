@@ -23,6 +23,7 @@ namespace local_ncaaaforms;
  * @category   test
  * @copyright  2026 Anthony Josh B. Martinez
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_ncaaaforms\hubsetup
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\hubsetup::class)]
 final class hubsetup_test extends \advanced_testcase {

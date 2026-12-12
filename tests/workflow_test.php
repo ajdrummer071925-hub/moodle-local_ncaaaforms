@@ -23,6 +23,7 @@ namespace local_ncaaaforms;
  * @category   test
  * @copyright  2026 Anthony Josh B. Martinez
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_ncaaaforms\workflow
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\workflow::class)]
 final class workflow_test extends \advanced_testcase {
