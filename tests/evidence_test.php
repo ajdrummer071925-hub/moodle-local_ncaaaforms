@@ -16,6 +16,7 @@
 
 namespace local_ncaaaforms;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\evidence::class)]
 /**
  * Tests for the accreditation evidence pack.
  *
@@ -25,7 +26,6 @@ namespace local_ncaaaforms;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_ncaaaforms\evidence
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\evidence::class)]
 final class evidence_test extends \advanced_testcase {
     /**
      * Forget the hub course cached by an earlier test.

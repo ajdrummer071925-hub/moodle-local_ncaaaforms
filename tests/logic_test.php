@@ -16,6 +16,9 @@
 
 namespace local_ncaaaforms;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\kpi::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\cloevidence::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\loop::class)]
 /**
  * Tests for the calculation helpers: KPIs, CLO tags and the closing-the-loop checks.
  *
@@ -27,9 +30,6 @@ namespace local_ncaaaforms;
  * @covers     \local_ncaaaforms\cloevidence
  * @covers     \local_ncaaaforms\loop
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\kpi::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\cloevidence::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\loop::class)]
 final class logic_test extends \advanced_testcase {
     /**
      * KPI labels, numbers and met / not met results.

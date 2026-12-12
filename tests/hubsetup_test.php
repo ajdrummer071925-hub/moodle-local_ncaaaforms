@@ -16,6 +16,7 @@
 
 namespace local_ncaaaforms;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\hubsetup::class)]
 /**
  * Tests for the one-page hub set-up.
  *
@@ -25,7 +26,6 @@ namespace local_ncaaaforms;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_ncaaaforms\hubsetup
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\hubsetup::class)]
 final class hubsetup_test extends \advanced_testcase {
     /**
      * Forget the hub course cached by an earlier test.

@@ -16,6 +16,7 @@
 
 namespace local_ncaaaforms;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\schema::class)]
 /**
  * Tests for the form definitions.
  *
@@ -25,7 +26,6 @@ namespace local_ncaaaforms;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_ncaaaforms\schema
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\schema::class)]
 final class schema_test extends \advanced_testcase {
     /**
      * Every form type has a title and sections with unique keys.

@@ -16,6 +16,7 @@
 
 namespace local_ncaaaforms;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\workflow::class)]
 /**
  * Tests for saving forms and the review workflow.
  *
@@ -25,7 +26,6 @@ namespace local_ncaaaforms;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_ncaaaforms\workflow
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\workflow::class)]
 final class workflow_test extends \advanced_testcase {
     /**
      * Forget the hub course cached by an earlier test.

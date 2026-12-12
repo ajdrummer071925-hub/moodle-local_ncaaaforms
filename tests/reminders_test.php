@@ -16,6 +16,7 @@
 
 namespace local_ncaaaforms;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\reminders::class)]
 /**
  * Tests for the automatic reminders, escalation and weekly summary.
  *
@@ -25,7 +26,6 @@ namespace local_ncaaaforms;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_ncaaaforms\reminders
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\reminders::class)]
 final class reminders_test extends \advanced_testcase {
     /**
      * Forget the hub course cached by an earlier test.
