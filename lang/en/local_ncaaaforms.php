@@ -162,6 +162,7 @@ $string['hubredirect_desc'] = 'When on, opening the NCAAA hub course takes every
 $string['hubtitle'] = 'NCAAA Forms';
 $string['includesubcats'] = 'Include sub-categories';
 $string['institution'] = 'Institution name';
+$string['institution_desc'] = 'Shown on every form and export. Leave empty to use the site name.';
 $string['invalidaction'] = 'This action is not available for this form in its current status.';
 $string['invaliddata'] = 'The form data could not be read. Please try again.';
 $string['invalidformtype'] = 'Unknown form type.';
