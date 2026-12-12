@@ -78,7 +78,7 @@ if ($action === 'template') {
     header('Content-Disposition: attachment; filename="ncaaa_tasks_template.csv"');
     echo "user,course,form,cycle,duedate\n";
     echo "drsara,MED-RES-202,Course Specification,2026-2027 Second semester,2027-01-31\n";
-    echo "ahmed.hassan@agu.edu.bh,MED 201,Course Report,2026-2027 First semester,2027-02-15\n";
+    echo "ahmed.hassan@example.edu,MED 201,Course Report,2026-2027 First semester,2027-02-15\n";
     exit;
 }
 if ($action && $action !== 'template') {

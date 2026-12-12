@@ -55,14 +55,14 @@ if (
         $settings->add(new admin_setting_configtext(
             'local_ncaaaforms/institution',
             get_string('institution', 'local_ncaaaforms'),
-            '',
-            'Arabian Gulf University'
+            get_string('institution_desc', 'local_ncaaaforms'),
+            ''
         ));
         $settings->add(new admin_setting_configtext(
             'local_ncaaaforms/college',
             get_string('defaultcollege', 'local_ncaaaforms'),
             '',
-            'College of Medicine and Health Sciences'
+            ''
         ));
         $settings->add(new admin_setting_configtext(
             'local_ncaaaforms/hubcourse',

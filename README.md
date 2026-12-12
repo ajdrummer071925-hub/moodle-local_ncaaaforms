@@ -50,7 +50,7 @@ GNU GPL v3 or later. See COPYING.txt.
 
 ## Who does what
 
-| Capability | Default | Typical AGU role | Where to assign |
+| Capability | Default | Typical role | Where to assign |
 |---|---|---|---|
 | `local/ncaaaforms:view` | Teacher, Editing teacher, Manager | Course team | Course |
 | `local/ncaaaforms:edit` | Editing teacher, Manager | Course coordinator | Course |

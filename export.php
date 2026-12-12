@@ -52,7 +52,7 @@ if ($format === 'pdf') {
     exit;
 }
 
-$institution = get_config('local_ncaaaforms', 'institution') ?: 'Arabian Gulf University';
+$institution = \local_ncaaaforms\moodledata::institution();
 $css = file_get_contents(__DIR__ . '/export.css');
 $body = renderview::render($doc, false);
 $html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" ' .
