@@ -235,7 +235,7 @@ class evidence {
      * @return string
      */
     protected static function index_html(string $program, string $year, array $index, array $missing): string {
-        $inst = get_config('local_ncaaaforms', 'institution') ?: 'Arabian Gulf University';
+        $inst = moodledata::institution();
         $h = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>NCAAA evidence - ' . s($program) . '</title><style>' .
             'body{font-family:Arial,sans-serif;margin:32px;color:#1d2b30}h1{color:#003A48;margin-bottom:4px}' .
             'h2{color:#2C6C46;border-bottom:2px solid #C2A97E;padding-bottom:4px;margin-top:28px}' .

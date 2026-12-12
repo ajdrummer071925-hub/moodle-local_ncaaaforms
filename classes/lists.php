@@ -82,7 +82,7 @@ class lists {
                 'Continuous assessment', 'Essay', 'Oral test',
             ]],
             'electronicmaterials' => ['Electronic materials', [
-                'AGU Moodle course page', 'Online library databases (e.g., ClinicalKey, UpToDate, PubMed)',
+                'Moodle course page', 'Online library databases (e.g., ClinicalKey, UpToDate, PubMed)',
                 'Recorded lectures', 'E-books', 'Online videos and tutorials', 'Virtual patient cases',
                 'Online self-assessment quizzes',
             ]],

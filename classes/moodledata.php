@@ -31,6 +31,17 @@ require_once($CFG->dirroot . '/grade/lib.php');
  */
 class moodledata {
     /**
+     * The institution name shown on the forms: the plugin setting, or the site's full name when it is empty.
+     *
+     * @return string
+     */
+    public static function institution(): string {
+        global $SITE;
+        $name = trim((string)get_config('local_ncaaaforms', 'institution'));
+        return $name !== '' ? $name : format_string($SITE->fullname);
+    }
+
+    /**
      * Build the JS context for the form engine.
      *
      * @param string $formtype
@@ -45,8 +56,8 @@ class moodledata {
             'target' => (float)(get_config('local_ncaaaforms', 'target') ?: 70),
             'auto' => [
                 'today' => date('Y-m-d'),
-                'institution' => get_config('local_ncaaaforms', 'institution') ?: 'Arabian Gulf University',
-                'college' => get_config('local_ncaaaforms', 'college') ?: 'College of Medicine and Health Sciences',
+                'institution' => self::institution(),
+                'college' => (string)get_config('local_ncaaaforms', 'college'),
             ],
             'courses' => self::courses(),
             'plos' => self::program_plos(),

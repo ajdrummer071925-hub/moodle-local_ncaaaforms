@@ -61,7 +61,7 @@ class renderpdf {
      */
     public function output(): string {
         $schema = schema::get($this->doc->formtype);
-        $institution = get_config('local_ncaaaforms', 'institution') ?: 'Arabian Gulf University';
+        $institution = moodledata::institution();
 
         $pdf = new pdfdoc('P', 'mm', 'A4', true, 'UTF-8');
         $pdf->formcode = $schema['code'];
