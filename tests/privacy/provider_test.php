@@ -16,6 +16,7 @@
 
 namespace local_ncaaaforms\privacy;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\privacy\provider::class)]
 /**
  * Tests for the privacy API implementation.
  *
@@ -25,7 +26,6 @@ namespace local_ncaaaforms\privacy;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_ncaaaforms\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\privacy\provider::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {
     /**
      * Forget the hub course cached by an earlier test.
