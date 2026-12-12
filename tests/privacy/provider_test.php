@@ -23,6 +23,7 @@ namespace local_ncaaaforms\privacy;
  * @category   test
  * @copyright  2026 Anthony Josh B. Martinez
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_ncaaaforms\privacy\provider
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_ncaaaforms\privacy\provider::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {
