@@ -1,0 +1,696 @@
+/* NCAAA Forms - AGU palette: teal #003A48, green #2C6C46, gold #C2A97E. */
+.ncf-loading {
+    padding: 2rem;
+    color: #666;
+}
+.ncf-side .ncf-sideinner {
+    position: sticky;
+    top: 70px;
+    padding: .75rem;
+    background: #f6f8f9;
+    border-radius: .5rem;
+    border-left: 4px solid #003a48;
+    margin-bottom: 1rem;
+}
+.ncf-side .progress {
+    height: .6rem;
+}
+.ncf-side .progress-bar {
+    background: #2c6c46;
+    transition: width .3s;
+}
+.ncf-toc {
+    margin: .75rem 0 0;
+    font-size: .875rem;
+}
+.ncf-toc li {
+    display: flex;
+    align-items: center;
+    padding: .2rem 0;
+}
+.ncf-toc a {
+    color: #003a48;
+}
+.ncf-tocstate {
+    display: inline-block;
+    flex: 0 0 .7rem;
+    width: .7rem;
+    height: .7rem;
+    border-radius: 50%;
+    margin-right: .5rem;
+    background: #ccc;
+}
+.ncf-tocstate.ncf-done {
+    background: #2c6c46;
+}
+.ncf-tocstate.ncf-todo {
+    background: #fff;
+    border: 2px solid #c2a97e;
+}
+.ncf-tocstate.ncf-opt {
+    background: #dde3e5;
+}
+.ncf-card {
+    border-color: #d5dde0;
+}
+.ncf-card > .card-header.ncf-cardhead {
+    background: #003a48;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+}
+.ncf-field {
+    margin-bottom: 1rem;
+}
+.ncf-label {
+    font-weight: 600;
+    color: #003a48;
+    margin-bottom: .3rem;
+    display: block;
+}
+.ncf-checks .custom-control {
+    margin-bottom: .2rem;
+}
+
+@media (min-width: 768px) {
+    .ncf-checks-cols {
+        columns: 2;
+    }
+    .ncf-checks-cols .custom-control {
+        break-inside: avoid;
+    }
+}
+.ncf-toolbar {
+    margin-bottom: .5rem;
+}
+.ncf-toolbar .btn {
+    margin: 0 .3rem .3rem 0;
+}
+.ncf-edittable {
+    background: #fff;
+    margin-bottom: .25rem;
+}
+.ncf-edittable thead th {
+    background: #e9f0f2;
+    color: #003a48;
+    font-size: .8rem;
+    vertical-align: middle;
+}
+.ncf-edittable td,
+.ncf-edittable th {
+    vertical-align: top;
+}
+.ncf-edittable tr.ncf-group td {
+    background: #f6f1e7;
+    font-weight: 600;
+    color: #5a4a2a;
+}
+.ncf-edittable tr.ncf-total th,
+.ncf-edittable tfoot th {
+    background: #f3f6f7;
+}
+.ncf-edittable .ncf-no,
+.ncf-edittable .ncf-act {
+    width: 1%;
+    white-space: nowrap;
+}
+.ncf-edittable .form-control,
+.ncf-edittable .custom-select {
+    min-width: 6rem;
+    font-size: .875rem;
+}
+.ncf-edittable textarea.form-control {
+    min-width: 12rem;
+}
+.ncf-gradedist .ncf-num {
+    min-width: 3.5rem;
+    padding: .2rem;
+    text-align: center;
+}
+.ncf-code {
+    font-weight: 600;
+    color: #003a48;
+}
+.ncf-calc {
+    color: #2c6c46;
+    font-weight: 600;
+}
+.ncf-ro {
+    font-size: .875rem;
+}
+.ncf-picker {
+    min-width: 8.5rem;
+}
+.ncf-picker .ncf-chip {
+    white-space: normal;
+}
+.ncf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin-bottom: .25rem;
+}
+.ncf-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #e6eef0;
+    color: #003a48;
+    border-radius: 1rem;
+    padding: .1rem .2rem .1rem .6rem;
+    font-size: .8rem;
+    max-width: 100%;
+}
+.ncf-chip-x {
+    border: 0;
+    background: transparent;
+    color: #003a48;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0 .3rem;
+    cursor: pointer;
+}
+.ncf-pickbox {
+    position: relative;
+}
+.ncf-picklist {
+    display: none;
+    position: absolute;
+    z-index: 1050;
+    left: 0;
+    right: 0;
+    min-width: 16rem;
+    max-height: 16rem;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #c8d1d4;
+    border-radius: .25rem;
+    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .12);
+}
+.ncf-pickitem {
+    padding: .35rem .6rem;
+    cursor: pointer;
+    font-size: .875rem;
+}
+.ncf-pickitem:hover {
+    background: #e6eef0;
+}
+.ncf-pickadd {
+    color: #2c6c46;
+    font-style: italic;
+}
+table .ncf-mx,
+.ncf-matrix .ncf-mx {
+    min-width: 3.5rem;
+}
+.ncf-mx-I {
+    background-color: #fff6dd;
+}
+.ncf-mx-P {
+    background-color: #e2efe6;
+}
+.ncf-mx-M {
+    background-color: #cfe0e5;
+    font-weight: 600;
+}
+.ncf-actions {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    padding: .75rem 0;
+    border-top: 1px solid #dee2e6;
+    z-index: 10;
+}
+.ncf-status-draft {
+    background: #6c757d;
+    color: #fff;
+}
+.ncf-status-submitted {
+    background: #c2a97e;
+    color: #222;
+}
+.ncf-status-endorsed {
+    background: #17a2b8;
+    color: #fff;
+}
+.ncf-status-returned {
+    background: #dc3545;
+    color: #fff;
+}
+.ncf-status-approved {
+    background: #2c6c46;
+    color: #fff;
+}
+/* Read-only document view. */
+.ncf-doc {
+    background: #fff;
+}
+.ncf-doc-title {
+    color: #003a48;
+    border-bottom: 3px solid #c2a97e;
+    padding-bottom: .3rem;
+}
+.ncf-doc-title small {
+    font-size: .9rem;
+    color: #666;
+}
+.ncf-doc-section h3 {
+    background: #003a48;
+    color: #fff;
+    font-size: 1rem;
+    padding: .4rem .6rem;
+    margin-top: 1.25rem;
+}
+.ncf-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: .75rem;
+    font-size: .9rem;
+}
+.ncf-table th,
+.ncf-table td {
+    border: 1px solid #b9c5c9;
+    padding: .3rem .45rem;
+    vertical-align: top;
+}
+.ncf-table thead th {
+    background: #e9f0f2;
+    color: #003a48;
+}
+.ncf-table.ncf-kv th {
+    width: 35%;
+    background: #f6f8f9;
+}
+.ncf-table td.ncf-group {
+    background: #f6f1e7;
+    font-weight: 600;
+}
+.ncf-table tr.ncf-total th {
+    background: #f6f8f9;
+}
+.ncf-list {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+.ncf-ok {
+    color: #2c6c46;
+    font-weight: 600;
+}
+.ncf-bad {
+    color: #b02a37;
+    font-weight: 600;
+}
+.ncf-reviewnote {
+    margin: .25rem 0 1rem;
+    padding: .5rem;
+    background: #fffaf0;
+    border: 1px dashed #c2a97e;
+}
+.ncf-reviewpanel {
+    border-color: #c2a97e;
+}
+.ncf-reviewpanel .card-header {
+    background: #f6f1e7;
+    color: #5a4a2a;
+}
+
+@media (min-width: 992px) {
+    .ncf-side {
+        flex: 0 0 230px;
+        max-width: 230px;
+    }
+    .ncf-side + .col-lg-9 {
+        flex: 1 1 0;
+        max-width: none;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .ncf-side .ncf-sideinner {
+        position: static;
+    }
+}
+
+@media print {
+    .ncf-noprint,
+    .ncf-actions,
+    nav,
+    header,
+    footer,
+    #page-header,
+    .drawer,
+    .btn {
+        /* Print view: Moodle's own page chrome must be hidden whatever the theme sets. */
+        /* stylelint-disable-next-line declaration-no-important */
+        display: none !important;
+    }
+    .ncf-doc-section {
+        page-break-inside: auto;
+    }
+    .ncf-doc-section h3 {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+.ncf-edittable .custom-control-label {
+    min-width: 1rem;
+    min-height: 1.5rem;
+}
+.ncf-edittable input[type=number] {
+    min-width: 4.5rem;
+    max-width: 7rem;
+}
+
+/* Hub. */
+.ncf-chipbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+.ncf-chipcount {
+    display: inline-block;
+    padding: .35rem .75rem;
+    border-radius: 1rem;
+    background: #eef2f3;
+    color: #003a48;
+    font-size: .875rem;
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+.ncf-chipcount:hover {
+    text-decoration: none;
+    border-color: #003a48;
+}
+.ncf-chipcount.active {
+    background: #003a48;
+    color: #fff;
+}
+.ncf-chip-overdue b {
+    color: #b02a37;
+}
+.ncf-chipcount.active.ncf-chip-overdue b {
+    color: #fff;
+}
+.ncf-status-notstarted {
+    background: #e9ecef;
+    color: #333;
+}
+tr.ncf-overdue td {
+    background: #fff5f5;
+}
+
+/* Data source panel. */
+.ncf-sourcecard {
+    border-color: #c2a97e;
+}
+.ncf-sourcehead {
+    background: #f6f1e7;
+    color: #5a4a2a;
+}
+.ncf-sourcerow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid #eee;
+}
+.ncf-sourcerow:last-child {
+    border-bottom: 0;
+}
+.ncf-sourceinfo {
+    flex: 1;
+    min-width: 0;
+}
+.ncf-sourcetoggle .btn {
+    min-width: 8.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .ncf-sourcerow {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .ncf-sourcetoggle {
+        display: flex;
+    }
+    .ncf-sourcetoggle .btn {
+        flex: 1;
+    }
+}
+
+/* Start from the previous version. */
+.ncf-basisbanner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+}
+.ncf-carrycount {
+    font-size: .8rem;
+    margin-left: .5rem;
+}
+.ncf-field.ncf-carried {
+    border-left: 4px solid #f0ad4e;
+    padding-left: .6rem;
+    background: #fffaf0;
+}
+.ncf-carrymark {
+    float: right;
+    margin-left: .5rem;
+    font-size: .8rem;
+}
+.ncf-carrymark .btn-link {
+    font-size: .8rem;
+    vertical-align: baseline;
+}
+.ncf-tocpill {
+    font-size: .65rem;
+    vertical-align: middle;
+}
+
+/* Closing the loop. */
+.ncf-prevnote {
+    color: #31708f;
+}
+
+/* Prepare course wizard. */
+.ncf-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: ncfstep;
+}
+.ncf-steps li {
+    counter-increment: ncfstep;
+    background: #f1f5f7;
+    border-radius: .4rem;
+    padding: .5rem .8rem;
+    flex: 1 1 14rem;
+}
+.ncf-steps li::before {
+    content: counter(ncfstep);
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    line-height: 1.5rem;
+    border-radius: 50%;
+    background: #003a48;
+    color: #fff;
+    text-align: center;
+    margin-right: .5rem;
+    font-weight: bold;
+}
+.ncf-setup-grid th,
+.ncf-setup-grid td {
+    vertical-align: middle;
+}
+.ncf-setup-grid input.ncf-link {
+    width: 1.15rem;
+    height: 1.15rem;
+    cursor: pointer;
+}
+.ncf-setup-grid .ncf-actname .icon {
+    margin-right: .35rem;
+}
+
+/* PLO attainment dashboard. */
+.ncf-plofilters .custom-select {
+    width: auto;
+}
+.ncf-plostats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+.ncf-stat {
+    background: #003a48;
+    color: #fff;
+    border-radius: .5rem;
+    padding: .6rem 1rem;
+    min-width: 12rem;
+}
+.ncf-statnum {
+    font-size: 1.6rem;
+    font-weight: bold;
+    line-height: 1.1;
+}
+.ncf-statlabel {
+    font-size: .8rem;
+    opacity: .85;
+}
+.ncf-plocards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: .75rem;
+}
+.ncf-plocard {
+    border: 1px solid #dee2e6;
+    border-top-width: 5px;
+    border-radius: .5rem;
+    padding: .7rem .8rem;
+    background: #fff;
+}
+.ncf-plocardhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.ncf-plocode {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #003a48;
+}
+.ncf-ploval {
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+.ncf-plotext {
+    font-size: .85rem;
+    min-height: 2.6em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    margin: .2rem 0 .5rem;
+}
+.ncf-plobar {
+    position: relative;
+    height: .55rem;
+    background: #e9ecef;
+    border-radius: .3rem;
+    margin-bottom: .4rem;
+}
+.ncf-plobar-fill {
+    height: 100%;
+    border-radius: .3rem;
+}
+.ncf-plobar-target {
+    position: absolute;
+    top: -.2rem;
+    bottom: -.2rem;
+    width: 2px;
+    background: #212529;
+}
+.ncf-border-met {
+    border-top-color: #2c6c46;
+}
+.ncf-border-near {
+    border-top-color: #e0a800;
+}
+.ncf-border-below {
+    border-top-color: #c0392b;
+}
+.ncf-border-none {
+    border-top-color: #adb5bd;
+}
+.ncf-ploval.ncf-met {
+    color: #2c6c46;
+}
+.ncf-ploval.ncf-near {
+    color: #b38600;
+}
+.ncf-ploval.ncf-below {
+    color: #c0392b;
+}
+.ncf-plobar-fill.ncf-met {
+    background: #2c6c46;
+}
+.ncf-plobar-fill.ncf-near {
+    background: #e0a800;
+}
+.ncf-plobar-fill.ncf-below {
+    background: #c0392b;
+}
+.ncf-heatmap td.ncf-hm,
+.ncf-heatmap th.ncf-hm {
+    min-width: 4.2rem;
+    font-weight: 600;
+}
+.ncf-hm.ncf-met {
+    background: #d4edda;
+    color: #1e4d2b;
+}
+.ncf-hm.ncf-near {
+    background: #fff3cd;
+    color: #7a5b00;
+}
+.ncf-hm.ncf-below {
+    background: #f8d7da;
+    color: #8a1c24;
+}
+.ncf-hm.ncf-gap {
+    background: repeating-linear-gradient(45deg, #f1f3f5, #f1f3f5 6px, #e2e6ea 6px, #e2e6ea 12px);
+    color: #6c757d;
+    font-weight: normal;
+    font-style: italic;
+}
+.ncf-hm.ncf-noreport {
+    background: #fafafa;
+}
+.ncf-hmexp {
+    color: #003a48;
+    font-weight: bold;
+    margin-left: .15rem;
+}
+.ncf-hmcourse {
+    min-width: 16rem;
+}
+.ncf-legend {
+    margin-top: .5rem;
+}
+.ncf-swatch {
+    display: inline-block;
+    width: .9rem;
+    height: .9rem;
+    border-radius: .2rem;
+    margin-right: .3rem;
+    vertical-align: middle;
+    border: 1px solid rgba(0, 0, 0, .1);
+}
+.ncf-swatch.ncf-met {
+    background: #d4edda;
+}
+.ncf-swatch.ncf-near {
+    background: #fff3cd;
+}
+.ncf-swatch.ncf-below {
+    background: #f8d7da;
+}
+.ncf-swatch.ncf-gap {
+    background: repeating-linear-gradient(45deg, #f1f3f5, #f1f3f5 3px, #e2e6ea 3px, #e2e6ea 6px);
+}
+
+/* v1.5: keep drop-downs inside their table cell. */
+.ncf-edittable td select {
+    max-width: 100%;
+    min-width: 0;
+}
+.ncf-edittable td .ncf-status-cell,
+.ncf-edittable td .badge {
+    white-space: nowrap;
+}

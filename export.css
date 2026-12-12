@@ -1,0 +1,91 @@
+/* Stylesheet for the Word (.doc) export only, read by export.php and embedded in the document.
+   Word lays out pages in points, so point units are needed here; this file is never loaded by Moodle pages. */
+/* stylelint-disable unit-disallowed-list, csstree/validator */
+@page WordSection1 {
+    size: 21cm 29.7cm;
+    margin: 2cm 1.8cm 2cm 1.8cm;
+}
+div.WordSection1 {
+    page: WordSection1;
+}
+body {
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 11pt;
+    color: #1a1a1a;
+}
+.ncf-inst {
+    color: #2c6c46;
+    font-weight: bold;
+    font-size: 10pt;
+    margin: 0;
+}
+h2 {
+    color: #003a48;
+    font-size: 18pt;
+    border-bottom: 2pt solid #c2a97e;
+    padding-bottom: 4pt;
+}
+h2 small {
+    font-size: 11pt;
+    color: #555;
+}
+h3 {
+    color: #fff;
+    background: #003a48;
+    font-size: 12pt;
+    padding: 4pt 6pt;
+    margin-top: 16pt;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 4pt 0 8pt 0;
+}
+th,
+td {
+    border: 1px solid #8a9aa0;
+    padding: 3pt 5pt;
+    vertical-align: top;
+    font-size: 10pt;
+    text-align: left;
+}
+thead th {
+    background: #e6eef0;
+    color: #003a48;
+}
+table.ncf-kv th {
+    width: 35%;
+    background: #f3f6f7;
+}
+td.ncf-group {
+    background: #f6f1e7;
+    font-weight: bold;
+}
+tr.ncf-total th {
+    background: #f3f6f7;
+}
+.ncf-label {
+    font-weight: bold;
+    margin: 8pt 0 2pt 0;
+}
+.ncf-ok {
+    color: #2c6c46;
+    font-weight: bold;
+}
+.ncf-bad {
+    color: #a12;
+    font-weight: bold;
+}
+.ncf-noprint,
+.text-muted {
+    display: none;
+}
+ul {
+    margin: 0;
+    padding-left: 14pt;
+}
+.ncf-foot {
+    color: #777;
+    font-size: 8pt;
+    margin-top: 18pt;
+}
