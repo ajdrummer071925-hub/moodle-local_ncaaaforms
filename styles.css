@@ -335,12 +335,12 @@ table .ncf-mx,
 @media print {
     .ncf-noprint,
     .ncf-actions,
-    nav,
-    header,
-    footer,
-    #page-header,
-    .drawer,
-    .btn {
+    .path-local-ncaaaforms nav,
+    .path-local-ncaaaforms header,
+    .path-local-ncaaaforms footer,
+    .path-local-ncaaaforms #page-header,
+    .path-local-ncaaaforms .drawer,
+    .path-local-ncaaaforms .btn {
         /* Print view: Moodle's own page chrome must be hidden whatever the theme sets. */
         /* stylelint-disable-next-line declaration-no-important */
         display: none !important;
