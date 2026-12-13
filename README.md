@@ -19,6 +19,17 @@ Developed by Anthony Josh B. Martinez.
 * One-click accreditation evidence pack (ZIP of all PDFs, data and approval history).
 * One-page hub set-up with ready-made roles and a readiness checklist.
 
+## Video tutorials
+
+All videos are in the [NCAAA Forms for Moodle playlist](https://www.youtube.com/playlist?list=PLZzVXHxYRdLk).
+
+* [Feature tour](https://youtu.be/3-jLvVkpa8w) (3 min)
+* [Tutorial 1: Program Specification](https://youtu.be/EvdSUetOa3Y)
+* [Tutorial 2: Course Specification (TP-153)](https://youtu.be/2PhO-yqCl_s)
+* [Tutorial 3: Course Report (TP-154)](https://youtu.be/oeIfpTf6yzM)
+* [Tutorial 4: Review and approval](https://youtu.be/TxwdYVPl7pM)
+* [Tutorial 5: Install and set up the plugin](https://youtu.be/q21LjaSkkHQ)
+
 ## Requirements
 
 * Moodle 4.2 or later. Tested automatically on every version from 4.2 to 5.3 (4.2, 4.3, 4.4, 4.5, 5.0, 5.1, 5.2 and 5.3).
