@@ -21,7 +21,7 @@ Developed by Anthony Josh B. Martinez.
 
 ## Requirements
 
-* Moodle 4.2 or later. Tested on Moodle 4.2, 4.5 and 5.3.
+* Moodle 4.2 or later. Tested automatically on every version from 4.2 to 5.3 (4.2, 4.3, 4.4, 4.5, 5.0, 5.1, 5.2 and 5.3).
 * PostgreSQL or MySQL / MariaDB. Tested on PostgreSQL 16 and MariaDB 10.11.
 * Moodle cron, for the automatic reminders.
 * Optional: Moodle Outcomes enabled, for CLO ratings on activities (quiz evidence works without it).
