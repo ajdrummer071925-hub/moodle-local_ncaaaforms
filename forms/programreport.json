@@ -1,0 +1,606 @@
+{
+    "title": "f_annual_program_report",
+    "code": "f_annual_program_report",
+    "sections": [
+        {
+            "key": "info",
+            "title": "f_program_identification_cover_page",
+            "fields": [
+                {
+                    "key": "program",
+                    "label": "f_program",
+                    "type": "select",
+                    "options": "list:programs",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "academic_year",
+                    "label": "f_academic_year",
+                    "type": "select",
+                    "options": "list:academicyears",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "department",
+                    "label": "f_department",
+                    "type": "select",
+                    "options": "list:departments",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "college",
+                    "label": "f_college",
+                    "type": "select",
+                    "options": "list:colleges",
+                    "auto": "college",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "institution",
+                    "label": "f_institution",
+                    "type": "text",
+                    "auto": "institution",
+                    "readonly": true,
+                    "width": "half"
+                },
+                {
+                    "key": "coordinator",
+                    "label": "f_program_coordinator",
+                    "type": "text",
+                    "width": "half"
+                },
+                {
+                    "key": "report_date",
+                    "label": "f_report_date",
+                    "type": "date",
+                    "auto": "today",
+                    "required": true,
+                    "width": "half"
+                }
+            ]
+        },
+        {
+            "key": "a",
+            "title": "f_a_program_statistics",
+            "dependson": [
+                "program",
+                "academic_year"
+            ],
+            "note": "f_course_counts_are_filled_in_from_moodle",
+            "fields": [
+                {
+                    "key": "stats",
+                    "type": "table",
+                    "mode": "fixed",
+                    "rowheader": "f_item",
+                    "autoload": "aprstats",
+                    "autoimport": "aprstats",
+                    "import": [
+                        {
+                            "source": "aprstats",
+                            "label": "f_reload_the_course_counts"
+                        }
+                    ],
+                    "rows": [
+                        {
+                            "label": "f_students_enrolled_in_the_program"
+                        },
+                        {
+                            "label": "f_students_who_started_the_program_first_y"
+                        },
+                        {
+                            "label": "f_students_who_completed_the_program_gradu"
+                        },
+                        {
+                            "label": "f_courses_in_the_program_plan"
+                        },
+                        {
+                            "label": "f_course_reports_submitted_this_year"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "value",
+                            "label": "f_number",
+                            "type": "number"
+                        },
+                        {
+                            "key": "note",
+                            "label": "f_comment",
+                            "type": "text"
+                        }
+                    ]
+                },
+                {
+                    "key": "stats_comment",
+                    "label": "f_comment_on_the_program_statistics",
+                    "type": "textarea"
+                }
+            ]
+        },
+        {
+            "key": "b",
+            "title": "f_b_follow_up_of_the_previous_program_deve",
+            "dependson": [
+                "program",
+                "academic_year"
+            ],
+            "note": "f_the_actions_of_last_year_s_annual_progra",
+            "fields": [
+                {
+                    "key": "apr_followup",
+                    "type": "table",
+                    "mode": "repeat",
+                    "noadd": true,
+                    "autoload": "prevprogplan",
+                    "autoimport": "prevprogplan",
+                    "emptytext": "f_no_development_plan_from_last_year_s_ann",
+                    "import": [
+                        {
+                            "source": "prevprogplan",
+                            "label": "f_reload_last_year_s_plan"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "area",
+                            "label": "f_area",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "action",
+                            "label": "f_planned_actions",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "responsibility",
+                            "label": "f_responsibility",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "status",
+                            "label": "f_status",
+                            "type": "select",
+                            "options": [
+                                {
+                                    "value": "Implemented",
+                                    "label": "fo_implemented"
+                                },
+                                {
+                                    "value": "Partially implemented",
+                                    "label": "fo_partially_implemented"
+                                },
+                                {
+                                    "value": "In progress",
+                                    "label": "fo_in_progress"
+                                },
+                                {
+                                    "value": "Not implemented",
+                                    "label": "fo_not_implemented"
+                                }
+                            ]
+                        },
+                        {
+                            "key": "evidence",
+                            "label": "f_evidence_effect",
+                            "type": "textarea"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "c1",
+            "title": "f_c_program_assessment_1_program_learning",
+            "dependson": [
+                "program",
+                "academic_year"
+            ],
+            "note": "f_each_plo_s_actual_level_is_the_average_o",
+            "fields": [
+                {
+                    "key": "plo_results",
+                    "type": "table",
+                    "mode": "repeat",
+                    "noadd": true,
+                    "required": true,
+                    "autoload": "aprplos",
+                    "autoimport": "aprplos",
+                    "emptytext": "f_choose_the_program_and_academic_year_on",
+                    "import": [
+                        {
+                            "source": "aprplos",
+                            "label": "f_reload_from_the_plo_dashboard"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "code",
+                            "label": "f_code",
+                            "type": "readonly",
+                            "width": "60px"
+                        },
+                        {
+                            "key": "plo",
+                            "label": "f_program_learning_outcome",
+                            "type": "readonly",
+                            "width": "24%"
+                        },
+                        {
+                            "key": "methods",
+                            "label": "f_assessment_methods2",
+                            "type": "readonly",
+                            "width": "13%"
+                        },
+                        {
+                            "key": "courses",
+                            "label": "f_courses",
+                            "type": "readonly",
+                            "width": "10%"
+                        },
+                        {
+                            "key": "target",
+                            "label": "f_target",
+                            "type": "number",
+                            "width": "78px"
+                        },
+                        {
+                            "key": "actual",
+                            "label": "f_actual",
+                            "type": "number",
+                            "width": "78px"
+                        },
+                        {
+                            "key": "status",
+                            "label": "f_result",
+                            "type": "status",
+                            "width": "96px"
+                        },
+                        {
+                            "key": "comment",
+                            "label": "f_analysis",
+                            "type": "select",
+                            "options": "list:clocomments"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "c2",
+            "title": "f_c_2_summary_of_course_results",
+            "dependson": [
+                "program",
+                "academic_year"
+            ],
+            "note": "f_from_this_year_s_course_reports",
+            "fields": [
+                {
+                    "key": "course_results",
+                    "type": "table",
+                    "mode": "repeat",
+                    "noadd": true,
+                    "autoload": "aprcourses",
+                    "autoimport": "aprcourses",
+                    "emptytext": "f_choose_the_program_and_academic_year_on2",
+                    "import": [
+                        {
+                            "source": "aprcourses",
+                            "label": "f_reload_from_the_course_reports"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "code",
+                            "label": "f_course",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "title",
+                            "label": "f_title",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "report",
+                            "label": "f_course_report",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "students",
+                            "label": "f_students",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "passrate",
+                            "label": "f_pass_rate",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "clos",
+                            "label": "f_clos",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "comment",
+                            "label": "f_comment",
+                            "type": "text"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "c3",
+            "title": "f_c_3_program_key_performance_indicators",
+            "dependson": [
+                "program",
+                "academic_year"
+            ],
+            "note": "f_from_the_kpi_tracker_in_the_ncaaa_hub_wh",
+            "fields": [
+                {
+                    "key": "kpi_results",
+                    "type": "table",
+                    "mode": "repeat",
+                    "noadd": true,
+                    "autoload": "aprkpis",
+                    "autoimport": "aprkpis",
+                    "emptytext": "f_no_kpis_were_found_for_this_program_and",
+                    "import": [
+                        {
+                            "source": "aprkpis",
+                            "label": "f_reload_from_the_kpi_tracker"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "kpi",
+                            "label": "f_kpi",
+                            "type": "readonly",
+                            "width": "32%"
+                        },
+                        {
+                            "key": "target",
+                            "label": "f_target2",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "actual",
+                            "label": "f_actual2",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "previous",
+                            "label": "f_previous_year",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "benchmark",
+                            "label": "f_benchmark",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "result",
+                            "label": "f_result",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "analysis",
+                            "label": "f_analysis",
+                            "type": "textarea"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "c4",
+            "title": "f_c_4_evaluation_of_the_program_by_student",
+            "fields": [
+                {
+                    "key": "eval_methods",
+                    "label": "f_evaluations_carried_out_this_year",
+                    "type": "checks",
+                    "options": [
+                        {
+                            "value": "Student course evaluation surveys",
+                            "label": "fo_student_course_evaluation_surveys"
+                        },
+                        {
+                            "value": "Program evaluation survey",
+                            "label": "fo_program_evaluation_survey"
+                        },
+                        {
+                            "value": "Graduate survey",
+                            "label": "fo_graduate_survey"
+                        },
+                        {
+                            "value": "Employer survey",
+                            "label": "fo_employer_survey"
+                        },
+                        {
+                            "value": "Focus groups",
+                            "label": "fo_focus_groups"
+                        },
+                        {
+                            "value": "External reviewer",
+                            "label": "fo_external_reviewer"
+                        }
+                    ]
+                },
+                {
+                    "key": "evaluation",
+                    "label": "f_main_results_and_the_program_s_response",
+                    "type": "textarea"
+                }
+            ]
+        },
+        {
+            "key": "d",
+            "title": "f_d_challenges_and_difficulties",
+            "fields": [
+                {
+                    "key": "challenges",
+                    "label": "f_select_all_that_apply",
+                    "type": "checks",
+                    "options": [
+                        {
+                            "value": "Faculty shortage in some specialties",
+                            "label": "fo_faculty_shortage_in_some_specialties"
+                        },
+                        {
+                            "value": "Limited clinical training sites",
+                            "label": "fo_limited_clinical_training_sites"
+                        },
+                        {
+                            "value": "Learning resources need updating",
+                            "label": "fo_learning_resources_need_updating"
+                        },
+                        {
+                            "value": "Student preparedness",
+                            "label": "fo_student_preparedness"
+                        },
+                        {
+                            "value": "Assessment quality",
+                            "label": "fo_assessment_quality"
+                        },
+                        {
+                            "value": "Data collection for KPIs",
+                            "label": "fo_data_collection_for_kpis"
+                        },
+                        {
+                            "value": "Infrastructure and facilities",
+                            "label": "fo_infrastructure_and_facilities"
+                        },
+                        {
+                            "value": "None this year",
+                            "label": "fo_none_this_year"
+                        }
+                    ]
+                },
+                {
+                    "key": "challenges_other",
+                    "label": "f_other_challenges_and_how_they_were_handl",
+                    "type": "textarea"
+                }
+            ]
+        },
+        {
+            "key": "e",
+            "title": "f_e_program_development_plan",
+            "dependson": [
+                "plo_results",
+                "kpi_results"
+            ],
+            "note": "f_every_plo_below_its_target_needs_at_leas",
+            "fields": [
+                {
+                    "key": "devplan",
+                    "type": "table",
+                    "mode": "repeat",
+                    "import": [
+                        {
+                            "source": "aprbelow",
+                            "label": "f_add_an_action_for_each_plo_below_target"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "targets",
+                            "label": "f_for_plo_kpi",
+                            "type": "multi",
+                            "options": "apr:targets",
+                            "width": "130px"
+                        },
+                        {
+                            "key": "area",
+                            "label": "f_area",
+                            "type": "select",
+                            "options": [
+                                {
+                                    "value": "PLO attainment",
+                                    "label": "fo_plo_attainment"
+                                },
+                                {
+                                    "value": "Course quality",
+                                    "label": "fo_course_quality"
+                                },
+                                {
+                                    "value": "Assessment",
+                                    "label": "fo_assessment"
+                                },
+                                {
+                                    "value": "Curriculum",
+                                    "label": "fo_curriculum"
+                                },
+                                {
+                                    "value": "Student support",
+                                    "label": "fo_student_support"
+                                },
+                                {
+                                    "value": "Faculty development",
+                                    "label": "fo_faculty_development"
+                                },
+                                {
+                                    "value": "Learning resources",
+                                    "label": "fo_learning_resources"
+                                },
+                                {
+                                    "value": "KPI performance",
+                                    "label": "fo_kpi_performance"
+                                }
+                            ]
+                        },
+                        {
+                            "key": "actions",
+                            "label": "f_actions",
+                            "type": "textarea"
+                        },
+                        {
+                            "key": "responsibility",
+                            "label": "f_responsibility",
+                            "type": "text"
+                        },
+                        {
+                            "key": "timeline",
+                            "label": "f_timeline",
+                            "type": "select",
+                            "options": [
+                                {
+                                    "value": "First semester",
+                                    "label": "fo_first_semester"
+                                },
+                                {
+                                    "value": "Second semester",
+                                    "label": "fo_second_semester"
+                                },
+                                {
+                                    "value": "Full academic year",
+                                    "label": "fo_full_academic_year"
+                                },
+                                {
+                                    "value": "Next academic year",
+                                    "label": "fo_next_academic_year"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "approval",
+            "title": "f_f_report_approval",
+            "fields": [
+                {
+                    "key": "approval",
+                    "type": "approval"
+                }
+            ]
+        }
+    ]
+}

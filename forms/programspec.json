@@ -1,0 +1,708 @@
+{
+    "title": "f_program_specifications",
+    "code": "f_program_specification",
+    "sections": [
+        {
+            "key": "info",
+            "title": "f_program_identification_cover_page",
+            "fields": [
+                {
+                    "key": "program",
+                    "label": "f_program",
+                    "type": "select",
+                    "options": "list:programs",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "program_code",
+                    "label": "f_program_code_as_per_saudi_university_ran",
+                    "type": "text",
+                    "width": "half"
+                },
+                {
+                    "key": "qualification_level",
+                    "label": "f_qualification_level",
+                    "type": "select",
+                    "options": "list:qualificationlevels",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "department",
+                    "label": "f_department",
+                    "type": "select",
+                    "options": "list:departments",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "college",
+                    "label": "f_college",
+                    "type": "select",
+                    "options": "list:colleges",
+                    "auto": "college",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "institution",
+                    "label": "f_institution",
+                    "type": "text",
+                    "auto": "institution",
+                    "readonly": true,
+                    "width": "half"
+                },
+                {
+                    "key": "spec_status",
+                    "label": "f_program_specification",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "New",
+                            "label": "fo_new"
+                        },
+                        {
+                            "value": "Updated",
+                            "label": "fo_updated"
+                        }
+                    ],
+                    "required": true,
+                    "width": "half",
+                    "help": "f_if_updated_the_previous_approved_version"
+                },
+                {
+                    "key": "review_date",
+                    "label": "f_last_review_date",
+                    "type": "date",
+                    "auto": "today",
+                    "required": true,
+                    "width": "half"
+                }
+            ]
+        },
+        {
+            "key": "a",
+            "title": "f_a_program_identification_and_general_inf",
+            "fields": [
+                {
+                    "key": "main_location",
+                    "label": "f_1_program_s_main_location",
+                    "type": "select",
+                    "options": "list:locations",
+                    "required": true
+                },
+                {
+                    "key": "branches",
+                    "label": "f_2_branches_offering_the_program_if_any",
+                    "type": "multi",
+                    "options": "list:locations",
+                    "allowcustom": true
+                },
+                {
+                    "key": "partnerships",
+                    "label": "f_3_partnerships_with_other_parties_if_any",
+                    "type": "textarea"
+                },
+                {
+                    "key": "professions",
+                    "label": "f_4_professions_jobs_for_which_students_ar",
+                    "type": "multi",
+                    "options": "list:professions",
+                    "allowcustom": true,
+                    "required": true
+                },
+                {
+                    "key": "sectors",
+                    "label": "f_5_relevant_occupational_professional_sec",
+                    "type": "multi",
+                    "options": "list:sectors",
+                    "allowcustom": true,
+                    "required": true
+                },
+                {
+                    "key": "tracks",
+                    "label": "f_6_major_tracks_pathways_if_any",
+                    "type": "table",
+                    "mode": "repeat",
+                    "columns": [
+                        {
+                            "key": "track",
+                            "label": "f_major_track_pathway",
+                            "type": "text"
+                        },
+                        {
+                            "key": "credits",
+                            "label": "f_credit_hours",
+                            "type": "number"
+                        },
+                        {
+                            "key": "professions",
+                            "label": "f_professions_jobs",
+                            "type": "multi",
+                            "options": "list:professions",
+                            "allowcustom": true
+                        }
+                    ]
+                },
+                {
+                    "key": "exitpoints",
+                    "label": "f_7_exit_points_awarded_degree_if_any",
+                    "type": "table",
+                    "mode": "repeat",
+                    "columns": [
+                        {
+                            "key": "exitpoint",
+                            "label": "f_exit_points_awarded_degree",
+                            "type": "text"
+                        },
+                        {
+                            "key": "credits",
+                            "label": "f_credit_hours",
+                            "type": "number"
+                        }
+                    ]
+                },
+                {
+                    "key": "total_credits",
+                    "label": "f_8_total_credit_hours",
+                    "type": "number",
+                    "required": true,
+                    "width": "half"
+                }
+            ]
+        },
+        {
+            "key": "b",
+            "title": "f_b_mission_objectives_and_program_learnin",
+            "fields": [
+                {
+                    "key": "mission",
+                    "label": "f_1_program_mission",
+                    "type": "textarea",
+                    "required": true
+                },
+                {
+                    "key": "goals",
+                    "label": "f_2_program_goals",
+                    "type": "textarea",
+                    "required": true
+                },
+                {
+                    "key": "plos",
+                    "label": "f_3_program_learning_outcomes",
+                    "type": "table",
+                    "mode": "grouped",
+                    "required": true,
+                    "help": "f_write_each_plo_once_here_course_specific",
+                    "groups": [
+                        {
+                            "key": "k",
+                            "label": "f_knowledge_and_understanding",
+                            "prefix": "K"
+                        },
+                        {
+                            "key": "s",
+                            "label": "f_skills",
+                            "prefix": "S"
+                        },
+                        {
+                            "key": "v",
+                            "label": "f_values_autonomy_and_responsibility",
+                            "prefix": "V"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "code",
+                            "label": "f_code",
+                            "type": "code",
+                            "width": "60px"
+                        },
+                        {
+                            "key": "text",
+                            "label": "f_program_learning_outcome",
+                            "type": "textarea"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "c1",
+            "title": "f_c_curriculum_1_curriculum_structure",
+            "fields": [
+                {
+                    "key": "structure",
+                    "type": "table",
+                    "mode": "fixed",
+                    "rowheader": "f_program_structure",
+                    "totalrow": true,
+                    "required": true,
+                    "rows": [
+                        {
+                            "label": "f_institution_requirements_required"
+                        },
+                        {
+                            "label": "f_institution_requirements_elective"
+                        },
+                        {
+                            "label": "f_college_requirements_required"
+                        },
+                        {
+                            "label": "f_college_requirements_elective"
+                        },
+                        {
+                            "label": "f_program_requirements_required"
+                        },
+                        {
+                            "label": "f_program_requirements_elective"
+                        },
+                        {
+                            "label": "f_capstone_course_project"
+                        },
+                        {
+                            "label": "f_field_training_internship"
+                        },
+                        {
+                            "label": "f_residency_year"
+                        },
+                        {
+                            "label": "f_others"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "courses",
+                            "label": "f_no_of_courses",
+                            "type": "number",
+                            "total": true
+                        },
+                        {
+                            "key": "credits",
+                            "label": "f_credit_hours2",
+                            "type": "number",
+                            "total": true
+                        },
+                        {
+                            "key": "percent",
+                            "label": "f_percentage",
+                            "type": "pct",
+                            "pctof": "credits"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "c2",
+            "title": "f_c_2_program_courses",
+            "note": "f_choose_a_moodle_course_and_its_code_titl",
+            "fields": [
+                {
+                    "key": "courses",
+                    "type": "table",
+                    "mode": "repeat",
+                    "required": true,
+                    "import": [
+                        {
+                            "source": "speccourses",
+                            "label": "f_import_all_courses_with_an_approved_cour"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "level",
+                            "label": "f_level",
+                            "type": "select",
+                            "options": "list:levels"
+                        },
+                        {
+                            "key": "courseid",
+                            "label": "f_moodle_course",
+                            "type": "coursepick",
+                            "hideinview": true,
+                            "width": "20%"
+                        },
+                        {
+                            "key": "code",
+                            "label": "f_course_code",
+                            "type": "text"
+                        },
+                        {
+                            "key": "title",
+                            "label": "f_course_title",
+                            "type": "text"
+                        },
+                        {
+                            "key": "reqel",
+                            "label": "f_required_or_elective",
+                            "type": "select",
+                            "options": [
+                                {
+                                    "value": "Required",
+                                    "label": "fo_required"
+                                },
+                                {
+                                    "value": "Elective",
+                                    "label": "fo_elective"
+                                }
+                            ]
+                        },
+                        {
+                            "key": "prereq",
+                            "label": "f_pre_requisite_courses",
+                            "type": "text"
+                        },
+                        {
+                            "key": "credits",
+                            "label": "f_credit_hours2",
+                            "type": "number",
+                            "total": true
+                        },
+                        {
+                            "key": "type",
+                            "label": "f_type_of_requirements",
+                            "type": "select",
+                            "options": [
+                                {
+                                    "value": "Institution",
+                                    "label": "fo_institution"
+                                },
+                                {
+                                    "value": "College",
+                                    "label": "fo_college"
+                                },
+                                {
+                                    "value": "Program",
+                                    "label": "fo_program"
+                                }
+                            ]
+                        }
+                    ],
+                    "totalrow": true
+                }
+            ]
+        },
+        {
+            "key": "c3",
+            "title": "f_c_3_course_specifications",
+            "note": "f_links_to_the_approved_course_specificati",
+            "fields": [
+                {
+                    "key": "speclinks",
+                    "type": "speclinks"
+                }
+            ]
+        },
+        {
+            "key": "c4",
+            "title": "f_c_4_program_learning_outcomes_mapping_ma",
+            "note": "f_i_introduced_p_practiced_m_mastered",
+            "dependson": [
+                "courses",
+                "plos"
+            ],
+            "fields": [
+                {
+                    "key": "matrix",
+                    "type": "matrix",
+                    "rowsfrom": "courses",
+                    "colsfrom": "plos",
+                    "options": [
+                        {
+                            "value": "I",
+                            "label": "fo_i"
+                        },
+                        {
+                            "value": "P",
+                            "label": "fo_p"
+                        },
+                        {
+                            "value": "M",
+                            "label": "fo_m"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "c5",
+            "title": "f_c_5_6_teaching_learning_and_assessment",
+            "fields": [
+                {
+                    "key": "strategies",
+                    "label": "f_teaching_and_learning_strategies_applied",
+                    "type": "checks",
+                    "options": "list:teachingstrategies",
+                    "required": true
+                },
+                {
+                    "key": "strategies_note",
+                    "label": "f_curricular_and_extra_curricular_activiti",
+                    "type": "textarea"
+                },
+                {
+                    "key": "assessment",
+                    "label": "f_assessment_methods_direct_and_indirect_f",
+                    "type": "checks",
+                    "options": "list:assessmentmethods",
+                    "required": true
+                },
+                {
+                    "key": "assessment_plan",
+                    "label": "f_plo_assessment_plan_each_plo_assessed_at",
+                    "type": "textarea"
+                }
+            ]
+        },
+        {
+            "key": "d",
+            "title": "f_d_student_admission_and_support",
+            "fields": [
+                {
+                    "key": "admission",
+                    "label": "f_1_student_admission_requirements",
+                    "type": "textarea",
+                    "required": true
+                },
+                {
+                    "key": "orientation",
+                    "label": "f_2_guidance_and_orientation_programs_for",
+                    "type": "checks",
+                    "options": "list:orientation"
+                },
+                {
+                    "key": "counseling",
+                    "label": "f_3_student_counseling_services",
+                    "type": "checks",
+                    "options": "list:counseling"
+                },
+                {
+                    "key": "special",
+                    "label": "f_4_special_support_low_achievers_disabled",
+                    "type": "checks",
+                    "options": "list:specialsupport"
+                }
+            ]
+        },
+        {
+            "key": "e",
+            "title": "f_e_faculty_and_administrative_staff",
+            "fields": [
+                {
+                    "key": "staff",
+                    "type": "table",
+                    "mode": "fixed",
+                    "rowheader": "f_academic_rank",
+                    "totalrow": true,
+                    "rows": [
+                        {
+                            "label": "f_professor"
+                        },
+                        {
+                            "label": "f_associate_professor"
+                        },
+                        {
+                            "label": "f_assistant_professor"
+                        },
+                        {
+                            "label": "f_lecturer"
+                        },
+                        {
+                            "label": "f_teaching_assistant"
+                        },
+                        {
+                            "label": "f_technicians_and_laboratory_assistants"
+                        },
+                        {
+                            "label": "f_administrative_and_supportive_staff"
+                        },
+                        {
+                            "label": "f_others_specify"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "general",
+                            "label": "f_specialty_general",
+                            "type": "text"
+                        },
+                        {
+                            "key": "specific",
+                            "label": "f_specialty_specific",
+                            "type": "text"
+                        },
+                        {
+                            "key": "special",
+                            "label": "f_special_requirements_skills",
+                            "type": "text"
+                        },
+                        {
+                            "key": "m",
+                            "label": "f_m",
+                            "type": "number",
+                            "total": true
+                        },
+                        {
+                            "key": "f",
+                            "label": "f_f",
+                            "type": "number",
+                            "total": true
+                        },
+                        {
+                            "key": "t",
+                            "label": "f_t",
+                            "type": "sum",
+                            "sumof": [
+                                "m",
+                                "f"
+                            ],
+                            "total": true
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "f",
+            "title": "f_f_learning_resources_facilities_and_equi",
+            "fields": [
+                {
+                    "key": "resources",
+                    "label": "f_1_learning_resources",
+                    "type": "checks",
+                    "options": "list:learningresources",
+                    "required": true
+                },
+                {
+                    "key": "facilities",
+                    "label": "f_2_facilities_and_equipment",
+                    "type": "checks",
+                    "options": "list:programfacilities",
+                    "required": true
+                },
+                {
+                    "key": "safety",
+                    "label": "f_3_procedures_to_ensure_a_healthy_and_saf",
+                    "type": "checks",
+                    "options": "list:safety"
+                }
+            ]
+        },
+        {
+            "key": "g",
+            "title": "f_g_program_quality_assurance",
+            "fields": [
+                {
+                    "key": "qa_link",
+                    "label": "f_1_link_to_the_quality_assurance_manual",
+                    "type": "text"
+                },
+                {
+                    "key": "qa_monitor",
+                    "label": "f_2_procedures_to_monitor_quality_of_cours",
+                    "type": "checks",
+                    "options": "list:monitoring"
+                },
+                {
+                    "key": "qa_consistency",
+                    "label": "f_3_procedures_used_to_ensure_the_consiste",
+                    "type": "textarea"
+                },
+                {
+                    "key": "qa_plan",
+                    "label": "f_4_assessment_plan_for_program_learning_o",
+                    "type": "textarea"
+                },
+                {
+                    "key": "evaluation",
+                    "label": "f_5_program_evaluation_matrix",
+                    "type": "table",
+                    "mode": "repeat",
+                    "columns": [
+                        {
+                            "key": "area",
+                            "label": "f_evaluation_areas_aspects",
+                            "type": "select",
+                            "options": "list:evalareas"
+                        },
+                        {
+                            "key": "sources",
+                            "label": "f_evaluation_sources_references",
+                            "type": "multi",
+                            "options": "list:evalsources"
+                        },
+                        {
+                            "key": "methods",
+                            "label": "f_evaluation_methods",
+                            "type": "multi",
+                            "options": "list:evalmethods"
+                        },
+                        {
+                            "key": "time",
+                            "label": "f_evaluation_time",
+                            "type": "select",
+                            "options": "list:evaltimes"
+                        }
+                    ]
+                },
+                {
+                    "key": "kpi_period",
+                    "label": "f_6_program_kpis_period_to_achieve_the_tar",
+                    "type": "select",
+                    "options": "range:1:6",
+                    "width": "half"
+                },
+                {
+                    "key": "kpis",
+                    "type": "table",
+                    "mode": "repeat",
+                    "autoimport": "kpis",
+                    "import": [
+                        {
+                            "source": "kpis",
+                            "label": "f_load_the_ncaaa_kpi_list"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "kpi",
+                            "label": "f_kpis_code_kpi",
+                            "type": "select",
+                            "options": "list:kpis",
+                            "width": "40%"
+                        },
+                        {
+                            "key": "target",
+                            "label": "f_targeted_level",
+                            "type": "text"
+                        },
+                        {
+                            "key": "method",
+                            "label": "f_measurement_methods",
+                            "type": "select",
+                            "options": "list:kpimethods"
+                        },
+                        {
+                            "key": "time",
+                            "label": "f_measurement_time",
+                            "type": "select",
+                            "options": "list:evaltimes"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "h",
+            "title": "f_h_specification_approval_data",
+            "fields": [
+                {
+                    "key": "approval",
+                    "type": "approval"
+                }
+            ]
+        }
+    ]
+}

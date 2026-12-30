@@ -1,0 +1,494 @@
+{
+    "title": "f_course_report",
+    "code": "f_tp_154",
+    "sources": [
+        "course",
+        "grades",
+        "outcomes"
+    ],
+    "sections": [
+        {
+            "key": "info",
+            "title": "f_course_identification_cover_page",
+            "fields": [
+                {
+                    "key": "course_title",
+                    "label": "f_course_title_and_code",
+                    "type": "text",
+                    "auto": "coursecodetitle",
+                    "source": "course",
+                    "required": true
+                },
+                {
+                    "key": "department",
+                    "label": "f_department",
+                    "type": "select",
+                    "options": "list:departments",
+                    "auto": "specdepartment",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "program",
+                    "label": "f_program",
+                    "type": "select",
+                    "options": "list:programs",
+                    "auto": "specprogram",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "college",
+                    "label": "f_college",
+                    "type": "select",
+                    "options": "list:colleges",
+                    "auto": "college",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "institution",
+                    "label": "f_institution",
+                    "type": "text",
+                    "auto": "institution",
+                    "readonly": true,
+                    "width": "half"
+                },
+                {
+                    "key": "academic_year",
+                    "label": "f_academic_year",
+                    "type": "select",
+                    "options": "list:academicyears",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "semester",
+                    "label": "f_semester",
+                    "type": "select",
+                    "options": "list:semesters",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "instructors",
+                    "label": "f_course_instructor_s",
+                    "type": "multi",
+                    "options": "moodle:teachers",
+                    "allowcustom": true,
+                    "required": true,
+                    "width": "half",
+                    "help": "f_pick_from_the_course_teachers_or_type_a"
+                },
+                {
+                    "key": "coordinator",
+                    "label": "f_course_coordinator",
+                    "type": "combo",
+                    "options": "moodle:teachers",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "location",
+                    "label": "f_location",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "Main campus",
+                            "label": "fo_main_campus"
+                        },
+                        {
+                            "value": "Branch",
+                            "label": "fo_branch"
+                        }
+                    ],
+                    "default": "Main campus",
+                    "width": "half"
+                },
+                {
+                    "key": "sections",
+                    "label": "f_number_of_section_s",
+                    "type": "select",
+                    "options": "range:1:20",
+                    "default": "1",
+                    "width": "half"
+                },
+                {
+                    "key": "students_start",
+                    "label": "f_number_of_students_starting_the_course",
+                    "type": "number",
+                    "auto": "studentcount",
+                    "source": "grades",
+                    "required": true,
+                    "width": "half",
+                    "help": "f_from_moodle_enrolments_student_role_when"
+                },
+                {
+                    "key": "students_completed",
+                    "label": "f_number_of_students_completed_the_course",
+                    "type": "number",
+                    "auto": "completedcount",
+                    "source": "grades",
+                    "required": true,
+                    "width": "half",
+                    "help": "f_students_with_a_course_total_in_the_mood"
+                },
+                {
+                    "key": "report_date",
+                    "label": "f_report_date",
+                    "type": "date",
+                    "auto": "today",
+                    "required": true,
+                    "width": "half"
+                }
+            ]
+        },
+        {
+            "key": "a1",
+            "title": "f_a_student_results_1_grade_distribution",
+            "dependson": [
+                "students_start"
+            ],
+            "fields": [
+                {
+                    "key": "gradedist",
+                    "type": "gradedist",
+                    "required": true,
+                    "source": "grades",
+                    "grades": [
+                        "A+",
+                        "A",
+                        "B+",
+                        "B",
+                        "C+",
+                        "C",
+                        "D+",
+                        "D",
+                        "F"
+                    ],
+                    "statuses": [
+                        "Denied Entry",
+                        "In Progress",
+                        "Incomplete",
+                        "Pass",
+                        "Fail",
+                        "Withdrawn"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "a2",
+            "title": "f_a_2_comment_on_student_grades",
+            "note": "f_including_particular_factors_if_any_affe",
+            "fields": [
+                {
+                    "key": "grade_comments",
+                    "label": "f_select_all_that_apply",
+                    "viewlabel": "f_comments",
+                    "type": "checks",
+                    "options": "list:gradecomments",
+                    "required": true
+                },
+                {
+                    "key": "grade_comment_other",
+                    "label": "f_additional_comment_optional",
+                    "type": "textarea"
+                }
+            ]
+        },
+        {
+            "key": "b1",
+            "title": "f_b_course_learning_outcomes_1_clo_assessm",
+            "dependson": [
+                "academic_year",
+                "semester"
+            ],
+            "note": "f_clos_are_loaded_from_the_course_specific",
+            "fields": [
+                {
+                    "key": "clo_results",
+                    "type": "table",
+                    "mode": "grouped",
+                    "required": true,
+                    "import": [
+                        {
+                            "source": "specclos",
+                            "label": "f_load_clos_from_the_course_specification"
+                        }
+                    ],
+                    "autoimport": "specclos",
+                    "groups": [
+                        {
+                            "key": "k",
+                            "label": "f_1_knowledge_and_understanding",
+                            "prefix": "1."
+                        },
+                        {
+                            "key": "s",
+                            "label": "f_2_skills",
+                            "prefix": "2."
+                        },
+                        {
+                            "key": "v",
+                            "label": "f_3_values_autonomy_and_responsibility",
+                            "prefix": "3."
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "code",
+                            "label": "f_code",
+                            "type": "code",
+                            "width": "50px"
+                        },
+                        {
+                            "key": "clo",
+                            "label": "f_course_learning_outcomes_clos",
+                            "type": "textarea",
+                            "width": "24%"
+                        },
+                        {
+                            "key": "plos",
+                            "label": "f_related_plos_code",
+                            "type": "text"
+                        },
+                        {
+                            "key": "methods",
+                            "label": "f_assessment_methods",
+                            "type": "text"
+                        },
+                        {
+                            "key": "target",
+                            "label": "f_targeted_level2",
+                            "type": "number",
+                            "defaultctx": "target"
+                        },
+                        {
+                            "key": "actual",
+                            "label": "f_actual_level",
+                            "type": "number"
+                        },
+                        {
+                            "key": "prev",
+                            "label": "f_previous_cycle",
+                            "type": "prev",
+                            "hideinview": true
+                        },
+                        {
+                            "key": "status",
+                            "label": "f_result",
+                            "type": "status"
+                        },
+                        {
+                            "key": "comment",
+                            "label": "f_comment_on_assessment_results",
+                            "type": "select",
+                            "options": "list:clocomments"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "b2",
+            "title": "f_b_2_recommendations",
+            "fields": [
+                {
+                    "key": "recommendations",
+                    "label": "f_select_all_that_apply",
+                    "viewlabel": "f_recommendations",
+                    "type": "checks",
+                    "options": "list:clorecommendations",
+                    "required": true
+                },
+                {
+                    "key": "recommendations_other",
+                    "label": "f_other_recommendation_optional",
+                    "type": "textarea"
+                }
+            ]
+        },
+        {
+            "key": "c",
+            "title": "f_c_topics_not_covered",
+            "fields": [
+                {
+                    "key": "notcovered_none",
+                    "label": "f_all_planned_topics_were_covered",
+                    "type": "checks",
+                    "options": [
+                        {
+                            "value": "Yes, all topics were covered",
+                            "label": "fo_yes_all_topics_were_covered"
+                        }
+                    ]
+                },
+                {
+                    "key": "notcovered",
+                    "type": "table",
+                    "mode": "repeat",
+                    "showif": {
+                        "field": "notcovered_none",
+                        "empty": true
+                    },
+                    "columns": [
+                        {
+                            "key": "topic",
+                            "label": "f_topic",
+                            "type": "combo",
+                            "options": "spec:topics",
+                            "width": "30%"
+                        },
+                        {
+                            "key": "reason",
+                            "label": "f_reason_for_not_covering_discrepancies",
+                            "type": "select",
+                            "options": "list:notcoveredreasons"
+                        },
+                        {
+                            "key": "impact",
+                            "label": "f_extent_of_their_impact_on_learning_outco",
+                            "type": "select",
+                            "options": "list:impact"
+                        },
+                        {
+                            "key": "action",
+                            "label": "f_compensating_action",
+                            "type": "select",
+                            "options": "list:compensatingactions"
+                        }
+                    ]
+                }
+            ],
+            "dependson": [
+                "notcovered_none"
+            ]
+        },
+        {
+            "key": "loop",
+            "title": "f_d_1_follow_up_of_the_previous_improvemen",
+            "note": "f_the_actions_planned_in_the_previous_cycl",
+            "fields": [
+                {
+                    "key": "followup",
+                    "type": "table",
+                    "mode": "repeat",
+                    "noadd": true,
+                    "emptytext": "f_no_improvement_plan_from_a_previous_cycl",
+                    "import": [
+                        {
+                            "source": "prevplan",
+                            "label": "f_reload_the_previous_improvement_plan"
+                        }
+                    ],
+                    "autoimport": "prevplan",
+                    "columns": [
+                        {
+                            "key": "clos",
+                            "label": "f_clo_s",
+                            "type": "readonly",
+                            "width": "70px"
+                        },
+                        {
+                            "key": "recommendation",
+                            "label": "f_previous_recommendation",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "action",
+                            "label": "f_planned_actions",
+                            "type": "readonly"
+                        },
+                        {
+                            "key": "status",
+                            "label": "f_status",
+                            "type": "select",
+                            "options": [
+                                {
+                                    "value": "Implemented",
+                                    "label": "fo_implemented"
+                                },
+                                {
+                                    "value": "Partially implemented",
+                                    "label": "fo_partially_implemented"
+                                },
+                                {
+                                    "value": "In progress",
+                                    "label": "fo_in_progress"
+                                },
+                                {
+                                    "value": "Not implemented",
+                                    "label": "fo_not_implemented"
+                                }
+                            ]
+                        },
+                        {
+                            "key": "evidence",
+                            "label": "f_evidence_effect_on_results",
+                            "type": "textarea"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "d",
+            "title": "f_d_2_course_improvement_plan_if_any",
+            "note": "f_every_clo_below_its_target_needs_at_leas",
+            "dependson": [
+                "clo_results"
+            ],
+            "fields": [
+                {
+                    "key": "improvement",
+                    "type": "table",
+                    "mode": "repeat",
+                    "import": [
+                        {
+                            "source": "belowtarget",
+                            "label": "f_add_an_action_for_each_clo_below_target"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "clos",
+                            "label": "f_for_clo_s",
+                            "type": "multi",
+                            "options": "report:clos",
+                            "width": "120px"
+                        },
+                        {
+                            "key": "recommendation",
+                            "label": "f_recommendations",
+                            "type": "select",
+                            "options": "list:improvementrecs"
+                        },
+                        {
+                            "key": "action",
+                            "label": "f_actions",
+                            "type": "multi",
+                            "options": "list:improvementactions"
+                        },
+                        {
+                            "key": "support",
+                            "label": "f_needed_support",
+                            "type": "multi",
+                            "options": "list:neededsupport"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "approval",
+            "title": "f_report_approval",
+            "fields": [
+                {
+                    "key": "approval",
+                    "type": "approval"
+                }
+            ]
+        }
+    ]
+}

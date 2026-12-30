@@ -1,0 +1,563 @@
+{
+    "title": "f_course_specifications",
+    "code": "f_tp_153",
+    "sources": [
+        "course",
+        "grades",
+        "outcomes"
+    ],
+    "sections": [
+        {
+            "key": "info",
+            "title": "f_course_identification_cover_page",
+            "fields": [
+                {
+                    "key": "course_title",
+                    "label": "f_course_code_and_title",
+                    "type": "text",
+                    "auto": "coursecodetitle",
+                    "source": "course",
+                    "required": true
+                },
+                {
+                    "key": "program",
+                    "label": "f_program",
+                    "type": "select",
+                    "options": "list:programs",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "department",
+                    "label": "f_department",
+                    "type": "select",
+                    "options": "list:departments",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "college",
+                    "label": "f_college",
+                    "type": "select",
+                    "options": "list:colleges",
+                    "auto": "college",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "institution",
+                    "label": "f_institution",
+                    "type": "text",
+                    "auto": "institution",
+                    "readonly": true,
+                    "width": "half"
+                },
+                {
+                    "key": "revision_date",
+                    "label": "f_last_revision_date",
+                    "type": "date",
+                    "auto": "today",
+                    "required": true,
+                    "width": "half"
+                }
+            ]
+        },
+        {
+            "key": "a1",
+            "title": "f_a_general_information_1_course_identific",
+            "dependson": [
+                "course_type_a"
+            ],
+            "fields": [
+                {
+                    "key": "credit_hours",
+                    "label": "f_1_credit_hours",
+                    "type": "select",
+                    "options": "range:1:20",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "level",
+                    "label": "f_3_level_year_at_which_this_course_is_off",
+                    "type": "select",
+                    "options": "list:levels",
+                    "required": true,
+                    "width": "half"
+                },
+                {
+                    "key": "course_type_a",
+                    "label": "f_2_course_type_a",
+                    "type": "checks",
+                    "options": [
+                        {
+                            "value": "University",
+                            "label": "fo_university"
+                        },
+                        {
+                            "value": "College",
+                            "label": "fo_college"
+                        },
+                        {
+                            "value": "Department",
+                            "label": "fo_department"
+                        },
+                        {
+                            "value": "Track",
+                            "label": "fo_track"
+                        },
+                        {
+                            "value": "Others",
+                            "label": "fo_others"
+                        }
+                    ],
+                    "required": true
+                },
+                {
+                    "key": "course_type_a_other",
+                    "label": "f_others_specify2",
+                    "type": "text",
+                    "showif": {
+                        "field": "course_type_a",
+                        "has": "Others"
+                    }
+                },
+                {
+                    "key": "course_type_b",
+                    "label": "f_2_course_type_b",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "Required",
+                            "label": "fo_required"
+                        },
+                        {
+                            "value": "Elective",
+                            "label": "fo_elective"
+                        }
+                    ],
+                    "required": true
+                },
+                {
+                    "key": "description",
+                    "label": "f_4_course_general_description",
+                    "type": "textarea",
+                    "auto": "coursesummary",
+                    "source": "course",
+                    "required": true,
+                    "help": "f_pre_filled_from_the_moodle_course_summar"
+                },
+                {
+                    "key": "prerequisites",
+                    "label": "f_5_pre_requirements_for_this_course_if_an",
+                    "type": "multi",
+                    "options": "moodle:courses",
+                    "width": "half",
+                    "help": "f_pick_from_the_moodle_course_list_leave_e"
+                },
+                {
+                    "key": "corequisites",
+                    "label": "f_6_co_requisites_for_this_course_if_any",
+                    "type": "multi",
+                    "options": "moodle:courses",
+                    "width": "half"
+                },
+                {
+                    "key": "objectives",
+                    "label": "f_7_course_main_objective_s",
+                    "type": "textarea",
+                    "required": true
+                }
+            ]
+        },
+        {
+            "key": "a2",
+            "title": "f_a_2_teaching_mode_mark_all_that_apply",
+            "fields": [
+                {
+                    "key": "teaching_mode",
+                    "type": "table",
+                    "mode": "fixed",
+                    "rowheader": "f_mode_of_instruction",
+                    "required": true,
+                    "totalrow": true,
+                    "rows": [
+                        {
+                            "label": "f_traditional_classroom"
+                        },
+                        {
+                            "label": "f_e_learning"
+                        },
+                        {
+                            "label": "f_hybrid_traditional_classroom"
+                        },
+                        {
+                            "label": "f_hybrid_e_learning"
+                        },
+                        {
+                            "label": "f_distance_learning"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "used",
+                            "label": "f_applies",
+                            "type": "checkbox"
+                        },
+                        {
+                            "key": "hours",
+                            "label": "f_contact_hours",
+                            "type": "number",
+                            "total": true,
+                            "enabledby": "used"
+                        },
+                        {
+                            "key": "percent",
+                            "label": "f_percentage",
+                            "type": "pct",
+                            "pctof": "hours"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "a3",
+            "title": "f_a_3_contact_hours_based_on_the_academic",
+            "fields": [
+                {
+                    "key": "contact_hours",
+                    "type": "table",
+                    "mode": "fixed",
+                    "rowheader": "f_activity",
+                    "required": true,
+                    "totalrow": true,
+                    "rows": [
+                        {
+                            "label": "f_lectures"
+                        },
+                        {
+                            "label": "f_laboratory_studio"
+                        },
+                        {
+                            "label": "f_field"
+                        },
+                        {
+                            "label": "f_tutorial"
+                        },
+                        {
+                            "label": "f_others_specify"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "hours",
+                            "label": "f_contact_hours",
+                            "type": "number",
+                            "total": true
+                        }
+                    ]
+                },
+                {
+                    "key": "contact_others",
+                    "label": "f_others_specify2",
+                    "type": "multi",
+                    "options": "list:otheractivities",
+                    "allowcustom": true
+                }
+            ]
+        },
+        {
+            "key": "b",
+            "title": "f_b_course_learning_outcomes_clos_teaching",
+            "dependson": [
+                "program"
+            ],
+            "note": "f_plo_codes_come_from_the_approved_program",
+            "fields": [
+                {
+                    "key": "clos",
+                    "type": "table",
+                    "mode": "grouped",
+                    "required": true,
+                    "groups": [
+                        {
+                            "key": "k",
+                            "label": "f_1_0_knowledge_and_understanding",
+                            "prefix": "1."
+                        },
+                        {
+                            "key": "s",
+                            "label": "f_2_0_skills",
+                            "prefix": "2."
+                        },
+                        {
+                            "key": "v",
+                            "label": "f_3_0_values_autonomy_and_responsibility",
+                            "prefix": "3."
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "code",
+                            "label": "f_code",
+                            "type": "code",
+                            "width": "60px"
+                        },
+                        {
+                            "key": "clo",
+                            "label": "f_course_learning_outcomes",
+                            "type": "combo",
+                            "multiline": true,
+                            "options": "moodle:outcomes",
+                            "width": "28%"
+                        },
+                        {
+                            "key": "plos",
+                            "label": "f_code_of_plos_aligned_with_the_program",
+                            "type": "multi",
+                            "options": "plos:group",
+                            "chipvalue": true
+                        },
+                        {
+                            "key": "strategies",
+                            "label": "f_teaching_strategies",
+                            "type": "multi",
+                            "options": "list:teachingstrategies"
+                        },
+                        {
+                            "key": "methods",
+                            "label": "f_assessment_methods",
+                            "type": "multi",
+                            "options": "list:assessmentmethods"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "c",
+            "title": "f_c_course_content",
+            "fields": [
+                {
+                    "key": "topics",
+                    "type": "table",
+                    "mode": "repeat",
+                    "required": true,
+                    "totalrow": true,
+                    "import": [
+                        {
+                            "source": "course",
+                            "label": "f_import_topics_from_moodle_course_section",
+                            "importer": "sections"
+                        }
+                    ],
+                    "autoimport": "sections",
+                    "source": "course",
+                    "columns": [
+                        {
+                            "key": "topic",
+                            "label": "f_list_of_topics",
+                            "type": "combo",
+                            "options": "moodle:sections",
+                            "width": "70%"
+                        },
+                        {
+                            "key": "hours",
+                            "label": "f_contact_hours",
+                            "type": "number",
+                            "total": true
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "d",
+            "title": "f_d_students_assessment_activities",
+            "fields": [
+                {
+                    "key": "assessments",
+                    "type": "table",
+                    "mode": "repeat",
+                    "required": true,
+                    "totalrow": true,
+                    "musttotal": {
+                        "percent": 100
+                    },
+                    "import": [
+                        {
+                            "source": "grades",
+                            "label": "f_import_from_moodle_gradebook",
+                            "importer": "gradeitems"
+                        }
+                    ],
+                    "autoimport": "gradeitems",
+                    "source": "grades",
+                    "columns": [
+                        {
+                            "key": "activity",
+                            "label": "f_assessment_activities",
+                            "type": "combo",
+                            "options": [
+                                "list:assessmenttypes",
+                                "moodle:gradeitems"
+                            ],
+                            "width": "50%"
+                        },
+                        {
+                            "key": "week",
+                            "label": "f_assessment_timing_in_week_no",
+                            "type": "select",
+                            "options": "weeks"
+                        },
+                        {
+                            "key": "percent",
+                            "label": "f_percentage_of_total_assessment_score",
+                            "type": "number",
+                            "total": true,
+                            "suffix": "%"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "e",
+            "title": "f_e_learning_resources_and_facilities",
+            "fields": [
+                {
+                    "key": "ref_essential",
+                    "label": "f_essential_references",
+                    "type": "textarea",
+                    "required": true,
+                    "help": "f_one_reference_per_line"
+                },
+                {
+                    "key": "ref_supportive",
+                    "label": "f_supportive_references",
+                    "type": "textarea"
+                },
+                {
+                    "key": "ref_electronic",
+                    "label": "f_electronic_materials",
+                    "type": "checks",
+                    "options": "list:electronicmaterials"
+                },
+                {
+                    "key": "ref_other",
+                    "label": "f_other_learning_materials",
+                    "type": "checks",
+                    "options": "list:othermaterials"
+                },
+                {
+                    "key": "fac_facilities",
+                    "label": "f_facilities_classrooms_laboratories_simul",
+                    "type": "checks",
+                    "options": "list:facilities",
+                    "required": true
+                },
+                {
+                    "key": "fac_technology",
+                    "label": "f_technology_equipment_projector_smart_boa",
+                    "type": "checks",
+                    "options": "list:technology"
+                },
+                {
+                    "key": "fac_other",
+                    "label": "f_other_equipment_depending_on_the_nature",
+                    "type": "checks",
+                    "options": "list:otherequipment"
+                }
+            ]
+        },
+        {
+            "key": "f",
+            "title": "f_f_assessment_of_course_quality",
+            "fields": [
+                {
+                    "key": "quality",
+                    "type": "table",
+                    "mode": "fixed",
+                    "rowheader": "f_assessment_areas_issues",
+                    "rows": [
+                        {
+                            "label": "f_effectiveness_of_teaching",
+                            "defaults": {
+                                "assessor": [
+                                    "Students",
+                                    "Peer Reviewers"
+                                ],
+                                "method": [
+                                    "Indirect"
+                                ]
+                            }
+                        },
+                        {
+                            "label": "f_effectiveness_of_students_assessment",
+                            "defaults": {
+                                "assessor": [
+                                    "Faculty",
+                                    "Program Leaders"
+                                ],
+                                "method": [
+                                    "Direct"
+                                ]
+                            }
+                        },
+                        {
+                            "label": "f_quality_of_learning_resources",
+                            "defaults": {
+                                "assessor": [
+                                    "Students",
+                                    "Faculty"
+                                ],
+                                "method": [
+                                    "Indirect"
+                                ]
+                            }
+                        },
+                        {
+                            "label": "f_the_extent_to_which_clos_have_been_achie",
+                            "defaults": {
+                                "assessor": [
+                                    "Faculty"
+                                ],
+                                "method": [
+                                    "Direct"
+                                ]
+                            }
+                        },
+                        {
+                            "label": "f_other"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "key": "assessor",
+                            "label": "f_assessor",
+                            "type": "multi",
+                            "options": "list:assessors"
+                        },
+                        {
+                            "key": "method",
+                            "label": "f_assessment_methods",
+                            "type": "multi",
+                            "options": "list:qualitymethods"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "g",
+            "title": "f_g_specification_approval",
+            "fields": [
+                {
+                    "key": "approval",
+                    "type": "approval"
+                }
+            ]
+        }
+    ]
+}
