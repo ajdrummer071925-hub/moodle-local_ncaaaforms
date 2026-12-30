@@ -58,7 +58,7 @@ class hubsetup_form extends \moodleform {
 
         $m->addElement('text', 'fullname', get_string('fullnamecourse'), ['size' => 40]);
         $m->setType('fullname', PARAM_TEXT);
-        $m->setDefault('fullname', 'NCAAA Hub');
+        $m->setDefault('fullname', get_string('hs_defaultname', $p));
         $m->addElement('text', 'shortname', get_string('shortnamecourse'), ['size' => 20]);
         $m->setType('shortname', PARAM_TEXT);
         $short = 'NCAAA-HUB';
