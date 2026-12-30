@@ -36,6 +36,21 @@ require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
  */
 final class backup_test extends \advanced_testcase {
     /**
+     * Skip when Moodle's own backup XML writer cannot run on this PHP build.
+     *
+     * Moodle 4.2 cleans backup XML with the pattern /[\x-\x8...]/, which newer PCRE2 libraries reject;
+     * every course backup then fails, with or without this plugin. Later Moodle versions fixed the pattern.
+     */
+    protected function setUp(): void {
+        global $CFG;
+        parent::setUp();
+        $writer = file_get_contents($CFG->dirroot . '/backup/util/xml/xml_writer.class.php');
+        if (strpos($writer, '[\x-\x8') !== false && @preg_match('/[\x-\x8]/', '') === false) {
+            $this->markTestSkipped('Moodle core backup XML writer is not compatible with this PCRE version.');
+        }
+    }
+
+    /**
      * Back up a course and restore it as a new course.
      *
      * @param \stdClass $course
