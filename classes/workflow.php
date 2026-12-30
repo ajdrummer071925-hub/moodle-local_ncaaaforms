@@ -157,8 +157,7 @@ class workflow {
     public static function can_view(\stdClass $doc): bool {
         $ctx = self::context($doc);
         if (schema::is_program_form($doc->formtype)) {
-            // Program-level forms are readable by anyone who can see NCAAA forms somewhere (PLOs feed course specs).
-            return isloggedin() && !isguestuser();
+            return self::can_view_program_form($doc);
         }
         if (
             has_any_capability(['local/ncaaaforms:view', 'local/ncaaaforms:edit', 'local/ncaaaforms:review',
@@ -171,6 +170,48 @@ class workflow {
         }
         foreach (['review', 'approve', 'managetasks'] as $cap) {
             if (hub::has_cap('local/ncaaaforms:' . $cap)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Can the user view a program-level form (Program Specification, Annual Program Report)?
+     *
+     * People who edit, review or approve program forms, or manage tasks, see every version. Faculty who hold
+     * a plugin capability in a course, or an NCAAA task, see approved versions only (their PLOs feed course specs).
+     * Everyone else, including users without any plugin role, sees nothing.
+     *
+     * @param \stdClass $doc
+     * @param int|null $userid
+     * @return bool
+     */
+    public static function can_view_program_form(\stdClass $doc, ?int $userid = null): bool {
+        global $DB, $USER;
+        $userid = $userid ?? (int)$USER->id;
+        if (!$userid || isguestuser($userid)) {
+            return false;
+        }
+        if (!empty($doc->userid) && (int)$doc->userid === $userid) {
+            return true;
+        }
+        foreach (['editprogram', 'review', 'approve', 'managetasks'] as $cap) {
+            if (hub::can('local/ncaaaforms:' . $cap, $userid)) {
+                return true;
+            }
+        }
+        if ($doc->status !== 'approved') {
+            return false;
+        }
+        if ($DB->record_exists('local_ncaaaforms_task', ['userid' => $userid])) {
+            return true;
+        }
+        foreach (['local/ncaaaforms:view', 'local/ncaaaforms:edit'] as $cap) {
+            if (
+                has_capability($cap, \context_system::instance(), $userid)
+                    || get_user_capability_course($cap, $userid, true, '', '', 1)
+            ) {
                 return true;
             }
         }
@@ -362,7 +403,7 @@ class workflow {
         unset($data['approval'], $data['_confirmed']);
         $data['_basis'] = ['docid' => (int)$doc->id];
         $new = self::save($new, $data);
-        self::log($new, 'newversion', null, 'draft', 'Based on version ' . $doc->docversion);
+        self::log($new, 'newversion', null, 'draft', get_string('log_basedon', 'local_ncaaaforms', $doc->docversion));
         return $new;
     }
 

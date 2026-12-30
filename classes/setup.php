@@ -39,8 +39,15 @@ require_once($CFG->libdir . '/filelib.php');
 class setup {
     /** Name of the rating scale created for CLOs. */
     public const SCALENAME = 'CLO attainment';
-    /** Levels of the rating scale. The upper half (Achieved, Exceeded) counts as achieving a CLO. */
-    public const SCALEITEMS = 'Not achieved,Partially achieved,Achieved,Exceeded';
+    /**
+     * Items of the CLO attainment scale, lowest first, comma-separated.
+     * The upper half (Achieved, Exceeded) counts as achieving a CLO.
+     *
+     * @return string
+     */
+    public static function scale_items(): string {
+        return get_string('setup_scaleitems', 'local_ncaaaforms');
+    }
 
     /** @var array per-course outcome cache */
     protected static $outcomes = [];
@@ -206,7 +213,7 @@ class setup {
             return (int)$id;
         }
         $scale = new \grade_scale(['courseid' => $courseid, 'userid' => $USER->id, 'name' => self::SCALENAME,
-            'scale' => self::SCALEITEMS, 'description' => get_string('setup_scaledesc', 'local_ncaaaforms'),
+            'scale' => self::scale_items(), 'description' => get_string('setup_scaledesc', 'local_ncaaaforms'),
             'descriptionformat' => FORMAT_HTML]);
         return (int)$scale->insert();
     }

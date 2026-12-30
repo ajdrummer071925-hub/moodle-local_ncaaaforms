@@ -67,7 +67,7 @@ class renderpdf {
         $pdf->formcode = $schema['code'];
         $pdf->institution = $institution;
         $pdf->status = get_string('status_' . $this->doc->status, 'local_ncaaaforms');
-        $pdf->SetCreator('Moodle - NCAAA Forms');
+        $pdf->SetCreator(text::get('pluginname'));
         $pdf->SetAuthor($institution);
         $pdf->SetTitle($this->doc->title);
         $pdf->SetMargins(15, 22, 15);
@@ -100,11 +100,11 @@ class renderpdf {
         $pdf->addTOCPage();
         $pdf->SetFont('freesans', 'B', 13);
         $pdf->SetTextColor(76, 61, 142);
-        $pdf->MultiCell(0, 0, 'Table of Contents', 0, 'L', false, 1);
+        $pdf->MultiCell(0, 0, text::get('ui_table_of_contents'), 0, 'L', false, 1);
         $pdf->Ln(3);
         $pdf->SetTextColor(0, 0, 0);
         $pdf->SetFont('freesans', '', 10);
-        $pdf->addTOC(2, 'freesans', '.', 'Table of Contents', 'B', [76, 61, 142]);
+        $pdf->addTOC(2, 'freesans', '.', text::get('ui_table_of_contents'), 'B', [76, 61, 142]);
         $pdf->endTOCPage();
 
         return $pdf->Output('', 'S');
@@ -123,45 +123,45 @@ class renderpdf {
         $rows = [];
         if ($this->doc->formtype === 'programreport') {
             $rows = [
-                ['Program Name', $d['program'] ?? ''],
-                ['Academic Year', $d['academic_year'] ?? ''],
-                ['Department', $d['department'] ?? ''],
-                ['College', $d['college'] ?? ''],
-                ['Institution', $d['institution'] ?? $institution],
-                ['Program Coordinator', $d['coordinator'] ?? ''],
-                ['Report Date', $this->date($d['report_date'] ?? '')],
+                [text::get('ui_program_name'), $d['program'] ?? ''],
+                [text::get('f_academic_year'), $d['academic_year'] ?? ''],
+                [text::get('f_department'), $d['department'] ?? ''],
+                [text::get('f_college'), $d['college'] ?? ''],
+                [text::get('f_institution'), $d['institution'] ?? $institution],
+                [text::get('f_program_coordinator'), $d['coordinator'] ?? ''],
+                [text::get('f_report_date'), $this->date($d['report_date'] ?? '')],
             ];
         } else if ($this->doc->formtype === 'programspec') {
             $rows = [
-                ['Program Name', $d['program'] ?? ''],
-                ['Qualification Level', $d['qualification_level'] ?? ''],
-                ['Department', $d['department'] ?? ''],
-                ['College', $d['college'] ?? ''],
-                ['Institution', $d['institution'] ?? $institution],
-                ['Program Specification', $d['spec_status'] ?? ''],
-                ['Last Review Date', $this->date($d['review_date'] ?? '')],
+                [text::get('ui_program_name'), $d['program'] ?? ''],
+                [text::get('f_qualification_level'), $d['qualification_level'] ?? ''],
+                [text::get('f_department'), $d['department'] ?? ''],
+                [text::get('f_college'), $d['college'] ?? ''],
+                [text::get('f_institution'), $d['institution'] ?? $institution],
+                [text::get('f_program_specification'), $d['spec_status'] ?? ''],
+                [text::get('f_last_review_date'), $this->date($d['review_date'] ?? '')],
             ];
         } else {
             $rows = [
-                ['Course Code and Title', $d['course_title'] ?? ''],
-                ['Program', $d['program'] ?? ''],
-                ['Department', $d['department'] ?? ''],
-                ['College', $d['college'] ?? ''],
-                ['Institution', $d['institution'] ?? $institution],
+                [text::get('f_course_code_and_title'), $d['course_title'] ?? ''],
+                [text::get('f_program'), $d['program'] ?? ''],
+                [text::get('f_department'), $d['department'] ?? ''],
+                [text::get('f_college'), $d['college'] ?? ''],
+                [text::get('f_institution'), $d['institution'] ?? $institution],
             ];
             if ($this->doc->formtype === 'coursereport') {
-                $rows[] = ['Academic Year', $d['academic_year'] ?? ''];
-                $rows[] = ['Semester', $d['semester'] ?? ''];
-                $rows[] = ['Course Instructor', $this->plain($d['instructors'] ?? '')];
-                $rows[] = ['Course Coordinator', $d['coordinator'] ?? ''];
-                $rows[] = ['Location', $d['location'] ?? ''];
-                $rows[] = ['Number of Section(s)', $d['sections'] ?? ''];
-                $rows[] = ['Number of Students (Starting the Course)', $d['students_start'] ?? ''];
-                $rows[] = ['Number of Students (Completed the Course)', $d['students_completed'] ?? ''];
-                $rows[] = ['Report Date', $this->date($d['report_date'] ?? '')];
+                $rows[] = [text::get('f_academic_year'), $d['academic_year'] ?? ''];
+                $rows[] = [text::get('f_semester'), $d['semester'] ?? ''];
+                $rows[] = [text::get('ui_course_instructor'), $this->plain($d['instructors'] ?? '')];
+                $rows[] = [text::get('f_course_coordinator'), $d['coordinator'] ?? ''];
+                $rows[] = [text::get('f_location'), $d['location'] ?? ''];
+                $rows[] = [text::get('f_number_of_section_s'), $d['sections'] ?? ''];
+                $rows[] = [text::get('f_number_of_students_starting_the_course'), $d['students_start'] ?? ''];
+                $rows[] = [text::get('f_number_of_students_completed_the_course'), $d['students_completed'] ?? ''];
+                $rows[] = [text::get('f_report_date'), $this->date($d['report_date'] ?? '')];
             } else {
-                $rows[] = ['Version', 'v' . (int)$this->doc->docversion];
-                $rows[] = ['Last Revision Date', $this->date($d['revision_date'] ?? '')];
+                $rows[] = [text::get('ui_version'), 'v' . (int)$this->doc->docversion];
+                $rows[] = [text::get('f_last_revision_date'), $this->date($d['revision_date'] ?? '')];
             }
         }
         // The cover adapts to the number of identification rows so it always fits on one page.
@@ -181,18 +181,20 @@ class renderpdf {
         $pdf->SetXY(160, 25);
         $pdf->Cell(28, 6, date('Y', $this->doc->timemodified ?: time()), 0, 2, 'C');
         $pdf->SetFont('freesans', 'B', 9);
-        $tag = ['programspec' => 'Program', 'programreport' => 'APR'][$this->doc->formtype] ?? $schema['code'];
+        $tags = ['programspec' => text::get('f_program'), 'programreport' => text::get('ui_apr_tag')];
+        $tag = $tags[$this->doc->formtype] ?? $schema['code'];
         $pdf->Cell(28, 6, $tag, 0, 0, 'C');
         // Title.
         $pdf->SetFont('freesans', '', 24);
         $pdf->SetXY(28, 20 + $block - 37);
-        $title = ['programspec' => 'Program Specification', 'coursespec' => 'Course Specification',
-            'coursereport' => 'Course Report', 'programreport' => 'Annual Program Report'][$this->doc->formtype];
+        $title = ['programspec' => text::get('f_program_specification'), 'coursespec' => text::get('type_coursespec'),
+            'coursereport' => text::get('f_course_report'),
+            'programreport' => text::get('f_annual_program_report')][$this->doc->formtype];
         $pdf->Cell(150, 10, $title, 0, 2, 'L');
         $pdf->SetFont('freesans', '', 13);
         $pdf->SetTextColor(242, 162, 60);
-        $sub = $this->doc->formtype === 'programreport' ? '—  Academic Year ' . ($this->data['academic_year'] ?? '') :
-            '—  (Bachelor)';
+        $sub = $this->doc->formtype === 'programreport' ?
+            text::get('pdf_coversub_year', $this->data['academic_year'] ?? '') : text::get('pdf_coversub_bachelor');
         $pdf->Cell(150, 8, $sub, 0, 0, 'L');
 
         // Identification box.
@@ -215,10 +217,12 @@ class renderpdf {
         $pdf->SetTextColor(110, 110, 110);
         $status = get_string('status_' . $this->doc->status, 'local_ncaaaforms');
         $approval = json_decode($this->doc->approval ?? '', true) ?: [];
-        $line = 'Status: ' . $status . '   |   Version ' . (int)$this->doc->docversion;
+        $line = text::get('pdf_statusline', (object)['status' => $status, 'version' => (int)$this->doc->docversion]);
         if ($this->doc->status === 'approved' && !empty($approval['council'])) {
-            $line .= '   |   Approved by ' . $approval['council'] . (!empty($approval['date']) ? ' on ' .
-                $this->date($approval['date']) : '');
+            $line .= '   |   ' . (!empty($approval['date']) ?
+                text::get('pdf_approvedbyon', (object)['council' => $approval['council'],
+                    'date' => $this->date($approval['date'])]) :
+                text::get('pdf_approvedby', $approval['council']));
         }
         $pdf->MultiCell(0, 0, $line, 0, 'L');
     }
@@ -355,27 +359,27 @@ class renderpdf {
             $selected = is_array($v) ? $v : ($v === null || $v === '' ? [] : [$v]);
             if ($opts && count($opts) <= 8) {
                 $parts = [];
-                foreach ($opts as $o) {
-                    $parts[] = self::box(in_array($o, $selected)) . '&nbsp;' . s($o);
+                foreach ($opts as $value => $label) {
+                    $parts[] = self::box(in_array((string)$value, array_map('strval', $selected), true)) . '&nbsp;' . s($label);
                 }
                 return implode('&nbsp;&nbsp;&nbsp;&nbsp;', $parts);
             }
             if (!$selected) {
                 return '&nbsp;';
             }
-            return implode('<br/>', array_map(function ($x) {
-                return self::box(true) . '&nbsp;' . s($x);
+            return implode('<br/>', array_map(function ($x) use ($f) {
+                return self::box(true) . '&nbsp;' . s(schema::option_label($f, (string)$x));
             }, $selected));
         }
         if ($f['type'] === 'date') {
             return s($this->date((string)$v));
         }
         if (is_array($v)) {
-            return $v ? implode('<br/>', array_map(function ($x) {
-                return '&bull;&nbsp;' . s($x);
+            return $v ? implode('<br/>', array_map(function ($x) use ($f) {
+                return '&bull;&nbsp;' . s(is_string($x) ? schema::option_label($f, $x) : $x);
             }, $v)) : '&nbsp;';
         }
-        $v = trim((string)$v);
+        $v = schema::option_label($f, trim((string)$v));
         return $v === '' ? '&nbsp;' : nl2br(s($v));
     }
 
@@ -397,13 +401,21 @@ class renderpdf {
      * @return string[]
      */
     protected function options($src): array {
+        $out = [];
         if (is_array($src)) {
-            return array_values(array_filter($src, 'is_string'));
+            foreach ($src as $o) {
+                if (is_array($o) && isset($o['value'])) {
+                    $out[(string)$o['value']] = (string)($o['label'] ?? $o['value']);
+                } else if (is_string($o) && !preg_match('/^(list|moodle|plos|spec|report|apr):/', $o)) {
+                    $out[$o] = $o;
+                }
+            }
+        } else if (is_string($src) && strpos($src, 'list:') === 0) {
+            foreach (lists::get(substr($src, 5)) as $o) {
+                $out[$o] = $o;
+            }
         }
-        if (is_string($src) && strpos($src, 'list:') === 0) {
-            return lists::get(substr($src, 5));
-        }
-        return [];
+        return $out;
     }
 
     /**
@@ -425,17 +437,19 @@ class renderpdf {
                 return '';
             }
             $col = $cell === 'Achieved' ? '#2C6C46' : '#B02A37';
-            return '<span style="color:' . $col . ';font-weight:bold;">' . s($cell) . '</span>';
+            return '<span style="color:' . $col . ';font-weight:bold;">' . s(text::value((string)$cell)) . '</span>';
         }
         if (is_array($cell)) {
-            return implode('<br/>', array_map('s', array_filter($cell, function ($x) {
+            return implode('<br/>', array_map(function ($x) use ($c) {
+                return s(is_string($x) ? schema::option_label($c, $x) : $x);
+            }, array_filter($cell, function ($x) {
                 return $x !== '' && $x !== null;
             })));
         }
         if (is_bool($cell)) {
             return self::box($cell);
         }
-        $txt = nl2br(s((string)$cell));
+        $txt = nl2br(s(schema::option_label($c, (string)$cell)));
         if ($txt !== '' && !empty($c['suffix'])) {
             $txt .= s($c['suffix']);
         }
@@ -461,7 +475,7 @@ class renderpdf {
         if ($mode === 'fixed') {
             $head .= '<td width="' . $lead . '%" ' . $th . '>' . s($f['rowheader'] ?? '') . '</td>';
         } else if ($mode === 'repeat') {
-            $head .= '<td width="' . $lead . '%" ' . $th . '>No</td>';
+            $head .= '<td width="' . $lead . '%" ' . $th . '>' . s(text::get('col_no')) . '</td>';
         }
         foreach ($cols as $i => $c) {
             $head .= '<td width="' . $widths[$i] . '%" ' . $th . '>' . s($c['label']) . '</td>';
@@ -513,7 +527,7 @@ class renderpdf {
         }
         if (!empty($f['totalrow']) && $mode !== 'grouped') {
             $tt = 'style="background-color:' . self::TEAL . ';color:#FFFFFF;font-weight:bold;text-align:center;"';
-            $tr = '<tr nobr="true"><td width="' . $lead . '%" ' . $tt . '>Total</td>';
+            $tr = '<tr nobr="true"><td width="' . $lead . '%" ' . $tt . '>' . s(text::get('total')) . '</td>';
             foreach ($cols as $i => $c) {
                 $val = '';
                 if (!empty($c['total']) && isset($totals[$c['key']])) {
@@ -583,19 +597,17 @@ class renderpdf {
         $w = round(86 / count($all), 2);
         $th = 'style="background-color:' . self::PURPLE . ';color:#FFFFFF;font-weight:bold;text-align:center;font-size:7pt;"';
         $h1 = '<tr><td width="16%" ' . $th . ' rowspan="2"></td><td width="' . ($w * count($f['grades'])) . '%" ' . $th .
-            ' colspan="' . count($f['grades']) . '">Grades</td><td width="' . ($w * count($f['statuses'])) . '%" ' . $th .
-            ' colspan="' . count($f['statuses']) . '">Status Distributions</td></tr>';
+            ' colspan="' . count($f['grades']) . '">' . s(text::get('gd_grades')) . '</td><td width="' .
+            ($w * count($f['statuses'])) . '%" ' . $th .
+            ' colspan="' . count($f['statuses']) . '">' . s(text::get('gd_statuses')) . '</td></tr>';
         $h2 = '<tr>';
         $r1 = '<tr style="background-color:' . self::LIGHT
-            . ';"><td width="14%" style="font-weight:bold;font-size:8pt;">Number of Students</td>';
+            . ';"><td width="14%" style="font-weight:bold;font-size:8pt;">' . s(text::get('gd_students')) . '</td>';
         $r2 = '<tr style="background-color:' . self::DARK
-            . ';"><td width="14%" style="font-weight:bold;font-size:8pt;">Percentage</td>';
+            . ';"><td width="14%" style="font-weight:bold;font-size:8pt;">' . s(text::get('gd_percentage')) . '</td>';
         foreach ($all as $k) {
-            $label = str_replace(
-                ['Denied Entry', 'In Progress', 'Incomplete', 'Withdrawn'],
-                ['Denied<br/>Entry', 'In<br/>Progress', 'Incom-<br/>plete', 'With-<br/>drawn'],
-                s($k)
-            );
+            // Long status names wrap at their first space to fit the narrow columns.
+            $label = preg_replace('/ /', '<br/>', s(text::value((string)$k)), 1);
             $h2 .= '<td width="' . $w . '%" ' . $th . '>' . $label . '</td>';
             $n = $counts[$k] ?? '';
             $r1 .= '<td width="' . $w . '%" style="text-align:center;">' . s($n) . '</td>';
@@ -612,7 +624,7 @@ class renderpdf {
      * @return string
      */
     protected function matrix(array $f): string {
-        $groups = ['k' => 'Knowledge and understanding', 's' => 'Skills', 'v' => 'Values, Autonomy, and Responsibility'];
+        $groups = ['k' => text::get('domain_k'), 's' => text::get('domain_s'), 'v' => text::get('domain_v')];
         $plos = (array)($this->data[$f['colsfrom']] ?? []);
         $bygroup = [];
         $cols = [];
@@ -628,11 +640,11 @@ class renderpdf {
             return !empty($r['code']) || !empty($r['title']);
         });
         if (!$cols || !$rows) {
-            return '<p style="color:#777;">No mapping yet.</p>';
+            return '<p style="color:#777;">' . s(text::get('matrix_nomapping')) . '</p>';
         }
         $w = round(80 / count($cols), 2);
         $th = 'style="background-color:' . self::PURPLE . ';color:#FFFFFF;font-weight:bold;text-align:center;"';
-        $h1 = '<tr><td width="20%" rowspan="2" ' . $th . '>Course code &amp; No.</td>';
+        $h1 = '<tr><td width="20%" rowspan="2" ' . $th . '>' . s(text::get('matrix_coursecode')) . '</td>';
         $h2 = '<tr>';
         foreach ($bygroup as $g => $codes) {
             $h1 .= '<td width="' . ($w * count($codes)) . '%" colspan="' . count($codes) . '" ' . $th . '>' .
@@ -657,7 +669,7 @@ class renderpdf {
             $body .= '</tr>';
         }
         return '<table cellpadding="3" cellspacing="1"><thead>' . $h1 . '</tr>' . $h2 . '</tr></thead>' . $body . '</table>' .
-            '<p style="font-size:8pt;color:#555;">* Introduced (I), Practiced (P), Mastered (M)</p>';
+            '<p style="font-size:8pt;color:#555;">' . s(text::get('matrix_legend')) . '</p>';
     }
 
     /**
@@ -668,19 +680,20 @@ class renderpdf {
     protected function approval(): string {
         $a = json_decode($this->doc->approval ?? '', true) ?: [];
         $rows = [
-            ['COUNCIL / COMMITTEE', $a['council'] ?? ''],
-            ['REFERENCE NO.', $a['reference'] ?? ''],
-            ['DATE', $this->date($a['date'] ?? '')],
+            [text::get('approval_council'), $a['council'] ?? ''],
+            [text::get('approval_reference'), $a['reference'] ?? ''],
+            [text::get('approval_date'), $this->date($a['date'] ?? '')],
         ];
         $html = '<table cellpadding="6" cellspacing="1">';
         foreach ($rows as $r) {
             $html .= '<tr><td width="35%" style="background-color:' . self::PURPLE . ';color:#FFFFFF;font-weight:bold;">' .
-                $r[0] . '</td><td width="65%" style="background-color:' . self::LIGHT . ';">' . s($r[1]) . '&nbsp;</td></tr>';
+                s(\core_text::strtoupper($r[0])) . '</td><td width="65%" style="background-color:' . self::LIGHT . ';">' .
+                s($r[1]) . '&nbsp;</td></tr>';
         }
         $html .= '</table>';
         if ($this->doc->status !== 'approved') {
-            $html .= '<p style="font-size:8pt;color:#777;">Not yet approved (status: ' .
-                s(get_string('status_' . $this->doc->status, 'local_ncaaaforms')) . ').</p>';
+            $html .= '<p style="font-size:8pt;color:#777;">' .
+                s(text::get('pdf_notapproved', get_string('status_' . $this->doc->status, 'local_ncaaaforms'))) . '</p>';
         }
         return $html;
     }
@@ -708,7 +721,7 @@ class renderpdf {
             $url = new \moodle_url('/local/ncaaaforms/view.php', ['id' => $r->id]);
             $items[] = '&bull;&nbsp;<a href="' . $url->out(false) . '">' . s($r->title) . ' (v' . $r->docversion . ')</a>';
         }
-        return '<p>' . ($items ? implode('<br/>', $items) : 'No approved Course Specifications yet.') . '</p>';
+        return '<p>' . ($items ? implode('<br/>', $items) : s(text::get('nospecs'))) . '</p>';
     }
 
     /**

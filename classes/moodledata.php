@@ -142,6 +142,9 @@ class moodledata {
 
         // Latest approved (or latest) course specification of this course.
         $spec = workflow::latest_doc('coursespec', $course->id);
+        if ($spec && !workflow::can_view($spec)) {
+            $spec = null;
+        }
         if ($spec) {
             $sdata = json_decode($spec->data ?? '', true) ?: [];
             $ctx['auto']['specprogram'] = $sdata['program'] ?? '';
@@ -189,7 +192,10 @@ class moodledata {
     }
 
     /**
-     * All courses with information from their approved course specification.
+     * Courses the user may see, with information from their approved course specification.
+     *
+     * Hidden courses are left out unless the user can view hidden courses there. Only approved
+     * specifications are used: drafts and submitted versions are not shared with other forms.
      *
      * @return array
      */
@@ -198,18 +204,15 @@ class moodledata {
         $specs = [];
         $records = $DB->get_records(
             'local_ncaaaforms_doc',
-            ['formtype' => 'coursespec'],
+            ['formtype' => 'coursespec', 'status' => 'approved'],
             'docversion ASC, id ASC',
-            'id, courseid, status, data'
+            'id, courseid, data'
         );
         foreach ($records as $r) {
-            // Approved versions win over later drafts.
-            if (isset($specs[$r->courseid]) && $specs[$r->courseid]['status'] === 'approved' && $r->status !== 'approved') {
-                continue;
-            }
+            // The highest approved version wins.
             $d = json_decode($r->data ?? '', true) ?: [];
             $specs[$r->courseid] = [
-                'status' => $r->status,
+                'status' => 'approved',
                 'program' => $d['program'] ?? '',
                 'credits' => $d['credit_hours'] ?? '',
                 'level' => $d['level'] ?? '',
@@ -219,16 +222,23 @@ class moodledata {
             ];
         }
         $out = [];
-        $courses = $DB->get_records_select(
-            'course',
-            'id <> :site',
-            ['site' => SITEID],
-            'shortname',
-            'id, shortname, fullname, idnumber'
+        $ctxfields = \context_helper::get_preload_record_columns_sql('ctx');
+        $courses = $DB->get_records_sql(
+            "SELECT c.id, c.shortname, c.fullname, c.idnumber, c.visible, $ctxfields
+               FROM {course} c
+               JOIN {context} ctx ON ctx.instanceid = c.id AND ctx.contextlevel = :lvl
+              WHERE c.id <> :site
+           ORDER BY c.shortname",
+            ['site' => SITEID, 'lvl' => CONTEXT_COURSE]
         );
         foreach ($courses as $c) {
+            \context_helper::preload_from_record($c);
+            $context = \context_course::instance($c->id);
+            if (!$c->visible && !has_capability('moodle/course:viewhiddencourses', $context)) {
+                continue;
+            }
             $code = $c->idnumber !== '' ? $c->idnumber : $c->shortname;
-            $title = format_string($c->fullname, true, ['escape' => false]);
+            $title = format_string($c->fullname, true, ['context' => $context, 'escape' => false]);
             $out[] = ['id' => (int)$c->id, 'code' => $code, 'title' => $title, 'label' => $code . ' - ' . $title,
                 'spec' => $specs[$c->id] ?? null];
         }
@@ -252,7 +262,7 @@ class moodledata {
     }
 
     /**
-     * PLOs per program, from the latest approved (otherwise latest) program specification.
+     * PLOs per program, from the latest approved program specification (otherwise the latest one the user may view).
      *
      * @return array program => [k => [[code,text]], s => ..., v => ...]
      */
@@ -264,12 +274,15 @@ class moodledata {
             'local_ncaaaforms_doc',
             ['formtype' => 'programspec'],
             'docversion ASC, id ASC',
-            'id, program, status, data'
+            'id, program, status, userid, formtype, data'
         );
         foreach ($records as $r) {
             $p = (string)$r->program;
             if ($p === '' || (isset($status[$p]) && $status[$p] === 'approved' && $r->status !== 'approved')) {
                 continue;
+            }
+            if ($r->status !== 'approved' && !workflow::can_view_program_form($r)) {
+                continue; // Unapproved PLOs only for people who may see the draft.
             }
             $d = json_decode($r->data ?? '', true) ?: [];
             $plos = ['k' => [], 's' => [], 'v' => []];

@@ -70,6 +70,33 @@ class plodash {
     }
 
     /**
+     * An academic year from the request: "2026-2027" style, or a year listed in the plugin, else ''.
+     *
+     * @param string $name request parameter name
+     * @return string
+     */
+    public static function year_param(string $name = 'year'): string {
+        return self::clean_year(optional_param($name, '', PARAM_TEXT));
+    }
+
+    /**
+     * Keep an academic year only when it has the expected form or is a known year.
+     *
+     * @param string $year
+     * @return string
+     */
+    public static function clean_year(string $year): string {
+        $year = trim($year);
+        if ($year === '') {
+            return '';
+        }
+        if (preg_match('/^\d{4}\s*-\s*\d{4}$/', $year)) {
+            return $year;
+        }
+        return in_array($year, lists::get('academicyears'), true) || in_array($year, self::years(), true) ? $year : '';
+    }
+
+    /**
      * Academic years found in Course Reports.
      *
      * @return string[]
@@ -120,7 +147,7 @@ class plodash {
 
         // PLOs.
         $plos = [];
-        $groups = ['k' => 'Knowledge and understanding', 's' => 'Skills', 'v' => 'Values, autonomy and responsibility'];
+        $groups = ['k' => text::get('domain_k'), 's' => text::get('domain_s'), 'v' => text::get('domain_v')];
         foreach ($groups as $g => $glabel) {
             foreach ((array)($pspec['plos'][$g] ?? []) as $p) {
                 if (!empty($p['code'])) {
@@ -264,18 +291,21 @@ class plodash {
     public static function csv_string(array $r): string {
         $f = fopen('php://temp', 'w+');
         fwrite($f, "\xEF\xBB\xBF");
-        fputcsv($f, array_merge(['Course code', 'Course title', 'Report cycle'], array_keys($r['plos'])));
+        fputcsv($f, array_merge(
+            [text::get('plocsv_code'), text::get('plocsv_title'), text::get('plocsv_cycle')],
+            array_keys($r['plos'])
+        ));
         foreach ($r['courses'] as $key => $c) {
             $row = [$c['code'], $c['title'], $c['report'] ? trim($c['report']['year'] . ' ' . $c['report']['semester']) :
-                'No report'];
+                text::get('plocsv_noreport')];
             foreach ($r['plos'] as $code => $p) {
                 $cell = $r['cells'][$key][$code];
-                $row[] = $cell['value'] !== null ? $cell['value'] : ($cell['state'] === 'gap' ? 'GAP (' . $cell['expected'] .
-                    ')' : '');
+                $row[] = $cell['value'] !== null ? $cell['value'] : ($cell['state'] === 'gap' ?
+                    text::get('plocsv_gap', $cell['expected']) : '');
             }
             fputcsv($f, $row);
         }
-        $avg = ['Program', 'Average across courses', ''];
+        $avg = [text::get('plocsv_program'), text::get('plocsv_average'), ''];
         foreach ($r['summary'] as $s) {
             $avg[] = $s['value'] ?? '';
         }
@@ -302,7 +332,7 @@ class plodash {
         if (!isset($programs[$program])) {
             $program = array_key_first($programs);
         }
-        $year = optional_param('year', '', PARAM_RAW_TRIMMED);
+        $year = self::year_param();
         $approvedonly = optional_param('approvedonly', 0, PARAM_BOOL);
         $r = self::build($program, $year, $approvedonly);
         if (optional_param('download', '', PARAM_ALPHA) === 'csv') {
@@ -359,12 +389,11 @@ class plodash {
         $withdata = count(array_filter($r['summary'], function ($s) {
             return $s['value'] !== null;
         }));
-        $out .= html_writer::div(
-            self::stat($met . ' / ' . count($r['plos']), get_string('plo_stat_met', 'local_ncaaaforms', $r['target'])) .
-            self::stat($withdata . ' / ' . count($r['plos']), get_string('plo_stat_evidence', 'local_ncaaaforms')) .
-            self::stat($reported . ' / ' . count($r['courses']), get_string('plo_stat_reports', 'local_ncaaaforms')),
-            'ncf-plostats'
-        );
+        $out .= $OUTPUT->render_from_template('local_ncaaaforms/stats', ['stats' => [
+            ['num' => $met . ' / ' . count($r['plos']), 'label' => get_string('plo_stat_met', 'local_ncaaaforms', $r['target'])],
+            ['num' => $withdata . ' / ' . count($r['plos']), 'label' => get_string('plo_stat_evidence', 'local_ncaaaforms')],
+            ['num' => $reported . ' / ' . count($r['courses']), 'label' => get_string('plo_stat_reports', 'local_ncaaaforms')],
+        ]]);
 
         // PLO cards.
         $cards = '';
@@ -462,17 +491,6 @@ class plodash {
             'ncf-legend'
         );
         return $out;
-    }
-
-    /**
-     * A headline number.
-     *
-     * @param string $num
-     * @param string $label
-     * @return string
-     */
-    protected static function stat(string $num, string $label): string {
-        return html_writer::div(html_writer::div($num, 'ncf-statnum') . html_writer::div($label, 'ncf-statlabel'), 'ncf-stat');
     }
 
     /**

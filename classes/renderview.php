@@ -88,7 +88,7 @@ class renderview {
                         break;
                     default:
                         $simple[] = html_writer::tag('tr', html_writer::tag('th', s($f['viewlabel'] ?? $f['label'] ?? '')) .
-                            html_writer::tag('td', self::value($v)));
+                            html_writer::tag('td', self::value(self::labelled($f, $v))));
                 }
             }
             $flush();
@@ -142,6 +142,20 @@ class renderview {
     }
 
     /**
+     * Stored value(s) with the labels of fixed options and fixed values.
+     *
+     * @param array $f field or column definition
+     * @param mixed $v
+     * @return mixed
+     */
+    protected static function labelled(array $f, $v) {
+        $one = function ($x) use ($f) {
+            return is_string($x) ? text::value(schema::option_label($f, $x)) : $x;
+        };
+        return is_array($v) ? array_map($one, $v) : $one($v);
+    }
+
+    /**
      * Render a table field.
      *
      * @param array $f
@@ -157,7 +171,7 @@ class renderview {
         if ($mode === 'fixed') {
             $head .= html_writer::tag('th', s($f['rowheader'] ?? ''));
         } else if ($mode === 'repeat') {
-            $head .= html_writer::tag('th', 'No', ['class' => 'ncf-no']);
+            $head .= html_writer::tag('th', text::get('col_no'), ['class' => 'ncf-no']);
         }
         foreach ($cols as $c) {
             $head .= html_writer::tag('th', s($c['label']));
@@ -174,9 +188,9 @@ class renderview {
                     $txt = ($cell === '' || $cell === null) ? '' : s($cell) . '%';
                 } else if ($c['type'] === 'status') {
                     $cls = $cell === 'Achieved' ? 'ncf-ok' : ($cell === '' ? '' : 'ncf-bad');
-                    $txt = html_writer::span(s($cell), $cls);
+                    $txt = html_writer::span(s(text::value((string)$cell)), $cls);
                 } else {
-                    $txt = self::value($cell);
+                    $txt = self::value(self::labelled($c, $cell));
                     if ($txt !== '' && !empty($c['suffix'])) {
                         $txt .= s($c['suffix']);
                     }
@@ -215,7 +229,7 @@ class renderview {
             }
         }
         if (!empty($f['totalrow']) && $mode !== 'grouped') {
-            $tr = html_writer::tag('th', 'Total');
+            $tr = html_writer::tag('th', text::get('total'));
             foreach ($cols as $c) {
                 if (!empty($c['total'])) {
                     $tr .= html_writer::tag('th', isset($totals[$c['key']]) ? s(round($totals[$c['key']], 2)) .
@@ -250,13 +264,13 @@ class renderview {
         }
         $all = array_merge($f['grades'], $f['statuses']);
         $h1 = html_writer::tag('th', '', ['rowspan' => 2]) .
-            html_writer::tag('th', 'Grades', ['colspan' => count($f['grades'])]) .
-            html_writer::tag('th', 'Status Distributions', ['colspan' => count($f['statuses'])]);
+            html_writer::tag('th', text::get('gd_grades'), ['colspan' => count($f['grades'])]) .
+            html_writer::tag('th', text::get('gd_statuses'), ['colspan' => count($f['statuses'])]);
         $h2 = '';
-        $r1 = html_writer::tag('th', 'Number of Students');
-        $r2 = html_writer::tag('th', 'Percentage');
+        $r1 = html_writer::tag('th', text::get('gd_students'));
+        $r2 = html_writer::tag('th', text::get('gd_percentage'));
         foreach ($all as $k) {
-            $h2 .= html_writer::tag('th', s($k));
+            $h2 .= html_writer::tag('th', s(text::value((string)$k)));
             $n = $counts[$k] ?? '';
             $r1 .= html_writer::tag('td', s($n));
             $r2 .= html_writer::tag('td', ($n !== '' && $base > 0) ? round((float)$n / $base * 100, 1) . '%' : '');
@@ -277,10 +291,10 @@ class renderview {
      * @return string
      */
     protected static function matrix(array $f, array $data): string {
-        $groups = ['k' => 'Knowledge and understanding', 's' => 'Skills', 'v' => 'Values, Autonomy, and Responsibility'];
+        $groups = ['k' => text::get('domain_k'), 's' => text::get('domain_s'), 'v' => text::get('domain_v')];
         $plos = (array)($data[$f['colsfrom']] ?? []);
         $cols = [];
-        $h1 = html_writer::tag('th', 'Course code &amp; No.', ['rowspan' => 2]);
+        $h1 = html_writer::tag('th', s(text::get('matrix_coursecode')), ['rowspan' => 2]);
         $h2 = '';
         foreach ($groups as $g => $label) {
             $codes = [];
@@ -292,7 +306,7 @@ class renderview {
             if (!$codes) {
                 continue;
             }
-            $h1 .= html_writer::tag('th', $label, ['colspan' => count($codes)]);
+            $h1 .= html_writer::tag('th', s($label), ['colspan' => count($codes)]);
             foreach ($codes as $c) {
                 $h2 .= html_writer::tag('th', s($c));
                 $cols[] = $c;
@@ -328,16 +342,13 @@ class renderview {
     protected static function approval(\stdClass $doc): string {
         $a = json_decode($doc->approval ?? '', true) ?: [];
         $rows = [
-            ['Council / Committee', $a['council'] ?? ''],
-            ['Reference No.', $a['reference'] ?? ''],
-            ['Date', !empty($a['date']) ? self::value($a['date']) : ''],
+            [text::get('approval_council'), s($a['council'] ?? '')],
+            [text::get('approval_reference'), s($a['reference'] ?? '')],
+            [text::get('approval_date'), !empty($a['date']) ? self::value($a['date']) : ''],
         ];
         $html = '';
         foreach ($rows as $r) {
-            $html .= html_writer::tag('tr', html_writer::tag('th', $r[0]) . html_writer::tag(
-                'td',
-                $r[0] === 'Date' ? $r[1] : s($r[1])
-            ));
+            $html .= html_writer::tag('tr', html_writer::tag('th', s($r[0])) . html_writer::tag('td', $r[1]));
         }
         $note = $doc->status === 'approved' ? '' :
             html_writer::div(get_string('approvalpending', 'local_ncaaaforms'), 'text-muted small ncf-noprint');

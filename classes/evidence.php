@@ -142,37 +142,38 @@ class evidence {
             $path = $dir . '/' . md5($folder . $name) . '.pdf';
             file_put_contents($path, (new renderpdf($doc))->output());
             $files[$folder . '/' . $name] = $path;
-            $index[$folder][] = [$folder . '/' . $name, $doc->title, ucfirst($doc->status),
+            $index[$folder][] = [$folder . '/' . $name, $doc->title, get_string('status_' . $doc->status, 'local_ncaaaforms'),
                 $doc->timeapproved ? userdate($doc->timeapproved, get_string('strftimedate', 'langconfig')) : ''];
         };
         if ($spec) {
-            $add('1 Program Specification', $spec);
+            $add('1 ' . text::get('ev_folder_spec'), $spec);
         }
         if ($apr) {
-            $add('2 Annual Program Report', $apr);
+            $add('2 ' . text::get('ev_folder_apr'), $apr);
         }
         foreach ($specs as $d) {
-            $add('3 Course Specifications', $d);
+            $add('3 ' . text::get('ev_folder_specs'), $d);
         }
         foreach ($reports as $d) {
-            $add('4 Course Reports', $d);
+            $add('4 ' . text::get('ev_folder_reports'), $d);
         }
 
         // Data.
         $data = [];
+        $datafolder = '5 ' . text::get('ev_folder_data');
         if ($r = plodash::build($program, $year, false)) {
-            $data['5 Data/PLO_attainment.csv'] = plodash::csv_string($r);
+            $data[$datafolder . '/PLO_attainment.csv'] = plodash::csv_string($r);
         }
         if ($year !== '') {
-            $data['5 Data/KPIs.csv'] = kpi::csv($program, $year);
+            $data[$datafolder . '/KPIs.csv'] = kpi::csv($program, $year);
         }
         $docs = array_filter(array_merge([$spec, $apr], array_values($specs), array_values($reports)));
-        $data['5 Data/Approval_history.csv'] = self::history($docs);
+        $data[$datafolder . '/Approval_history.csv'] = self::history($docs);
         foreach ($data as $name => $content) {
             $path = $dir . '/' . md5($name) . '.csv';
             file_put_contents($path, $content);
             $files[$name] = $path;
-            $index['5 Data'][] = [$name, basename($name), '', ''];
+            $index[$datafolder][] = [$name, basename($name), '', ''];
         }
 
         $missing = [];
@@ -210,7 +211,8 @@ class evidence {
         global $DB;
         $f = fopen('php://temp', 'w+');
         fwrite($f, "\xEF\xBB\xBF");
-        fputcsv($f, ['Document', 'Version', 'Date', 'User', 'Action', 'From', 'To', 'Comment']);
+        fputcsv($f, [text::get('csv_document'), text::get('csv_version'), text::get('csv_date'), text::get('csv_user'),
+            text::get('csv_action'), text::get('csv_from'), text::get('csv_to'), text::get('csv_comment')]);
         foreach ($docs as $doc) {
             $logs = $DB->get_records('local_ncaaaforms_log', ['docid' => $doc->id], 'timecreated ASC, id ASC');
             foreach ($logs as $l) {
@@ -235,29 +237,27 @@ class evidence {
      * @return string
      */
     protected static function index_html(string $program, string $year, array $index, array $missing): string {
-        $inst = moodledata::institution();
-        $h = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>NCAAA evidence - ' . s($program) . '</title><style>' .
-            'body{font-family:Arial,sans-serif;margin:32px;color:#1d2b30}h1{color:#003A48;margin-bottom:4px}' .
-            'h2{color:#2C6C46;border-bottom:2px solid #C2A97E;padding-bottom:4px;margin-top:28px}' .
-            'table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px 8px;text-align:left}' .
-            'th{background:#eef3f4}.miss{background:#fff4e5;border-left:4px solid #c27c0e;padding:10px 14px}' .
-            '.sub{color:#5a6b70}</style></head><body>';
-        $h .= '<h1>NCAAA Accreditation Evidence</h1><div class="sub">' . s($inst) . ' &middot; ' . s($program) .
-            ($year !== '' ? ' &middot; ' . s($year) : '') . ' &middot; generated ' . date('j F Y, H:i') . '</div>';
-        if ($missing) {
-            $h .= '<h2>Not yet available</h2><div class="miss"><ul><li>' . implode('</li><li>', array_map('s', $missing)) .
-                '</li></ul></div>';
-        }
+        global $OUTPUT;
         ksort($index);
+        $folders = [];
         foreach ($index as $folder => $rows) {
-            $h .= '<h2>' . s(preg_replace('/^\d+ /', '', $folder)) . '</h2><table><tr><th>Document</th><th>Status</th>' .
-                '<th>Approved</th></tr>';
-            foreach ($rows as $r) {
-                $h .= '<tr><td><a href="' . s(implode('/', array_map('rawurlencode', explode('/', $r[0])))) . '">' . s($r[1]) .
-                    '</a></td><td>' . s($r[2]) . '</td><td>' . s($r[3]) . '</td></tr>';
-            }
-            $h .= '</table>';
+            $folders[] = [
+                'name' => preg_replace('/^\d+ /', '', $folder),
+                'rows' => array_map(function ($r) {
+                    return ['href' => implode('/', array_map('rawurlencode', explode('/', $r[0]))), 'title' => $r[1],
+                        'status' => $r[2], 'approved' => $r[3]];
+                }, $rows),
+            ];
         }
-        return $h . '</body></html>';
+        return $OUTPUT->render_from_template('local_ncaaaforms/evidence_index', [
+            'program' => $program,
+            'institution' => moodledata::institution(),
+            'year' => $year,
+            'title' => text::get('evi_title', $program),
+            'generated' => text::get('evi_generated', userdate(time(), get_string('strftimedatetime', 'langconfig'))),
+            'missing' => array_values($missing),
+            'hasmissing' => !empty($missing),
+            'folders' => $folders,
+        ]);
     }
 }

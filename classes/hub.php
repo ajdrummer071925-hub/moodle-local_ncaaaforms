@@ -305,12 +305,20 @@ class hub {
      * @return string|null
      */
     public static function parse_formtype(string $v): ?string {
-        $v = strtolower(preg_replace('/[^a-z0-9]/i', '', $v));
-        if (in_array($v, ['coursespec', 'coursespecification', 'coursespecifications', 'spec', 'specification', 'tp153'])) {
-            return 'coursespec';
-        }
-        if (in_array($v, ['coursereport', 'report', 'tp154'])) {
-            return 'coursereport';
+        $norm = function (string $s): string {
+            return \core_text::strtolower(preg_replace('/[\s\-_.()]+/u', '', $s));
+        };
+        $v = $norm($v);
+        $names = [
+            'coursespec' => ['coursespec', 'coursespecification', 'coursespecifications', 'spec', 'specification', 'tp153'],
+            'coursereport' => ['coursereport', 'report', 'tp154'],
+        ];
+        foreach ($names as $type => $aliases) {
+            // The form's name in the user's language is accepted too.
+            $aliases[] = $norm(get_string('type_' . $type, 'local_ncaaaforms'));
+            if (in_array($v, $aliases, true)) {
+                return $type;
+            }
         }
         return null;
     }

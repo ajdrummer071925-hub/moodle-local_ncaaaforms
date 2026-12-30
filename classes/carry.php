@@ -87,16 +87,63 @@ class carry {
     }
 
     /**
+     * The basis reference to store with a document, worked out on the server.
+     *
+     * The browser never chooses the basis: an existing document keeps the basis it was created with, and a new
+     * document may only use the basis the server offered for it (basis_for), and only if the browser kept it.
+     *
+     * @param \stdClass $doc document being saved (id 0 when new)
+     * @param array $posted data sent by the browser
+     * @return array|null ['docid' => int] or null
+     */
+    public static function trusted_basis(\stdClass $doc, array $posted): ?array {
+        if (!empty($doc->id)) {
+            $stored = json_decode($doc->data ?? '', true) ?: [];
+            $id = (int)($stored['_basis']['docid'] ?? 0);
+            return $id ? ['docid' => $id] : null;
+        }
+        if (empty($posted['_basis']['docid'])) {
+            return null; // The user chose to start blank.
+        }
+        $basis = self::basis_for($doc->formtype, (int)$doc->courseid);
+        return $basis && (int)$basis->id === (int)$posted['_basis']['docid'] ? ['docid' => (int)$basis->id] : null;
+    }
+
+    /**
+     * Load a basis document if it fits the document being edited and the user may view it.
+     *
+     * @param string $type form type of the document being edited
+     * @param array $data its data (may hold _basis)
+     * @param \stdClass|null $doc the document being edited
+     * @return \stdClass|null
+     */
+    public static function basis_doc(string $type, array $data, ?\stdClass $doc = null): ?\stdClass {
+        global $DB;
+        $docid = (int)($data['_basis']['docid'] ?? 0);
+        if (!$docid || ($doc && !empty($doc->id) && (int)$doc->id === $docid)) {
+            return null;
+        }
+        $basis = $DB->get_record('local_ncaaaforms_doc', ['id' => $docid]);
+        if (!$basis || $basis->formtype !== $type) {
+            return null;
+        }
+        if ($doc && schema::is_course_form($type) && (int)$basis->courseid !== (int)$doc->courseid) {
+            return null;
+        }
+        return workflow::can_view($basis) ? $basis : null;
+    }
+
+    /**
      * Basis information for the form engine, or null.
      *
      * @param string $type
      * @param array $data current data (may hold _basis)
+     * @param \stdClass|null $doc the document being edited
      * @return array|null
      */
-    public static function basis_config(string $type, array $data): ?array {
-        global $DB;
-        $docid = (int)($data['_basis']['docid'] ?? 0);
-        if (!$docid || !($basis = $DB->get_record('local_ncaaaforms_doc', ['id' => $docid]))) {
+    public static function basis_config(string $type, array $data, ?\stdClass $doc = null): ?array {
+        $basis = self::basis_doc($type, $data, $doc);
+        if (!$basis) {
             return null;
         }
         $bdata = json_decode($basis->data ?? '', true) ?: [];
@@ -115,10 +162,11 @@ class carry {
      *
      * @param string $type
      * @param array $data
+     * @param \stdClass|null $doc the document being edited
      * @return int
      */
-    public static function unchecked(string $type, array $data): int {
-        $basis = self::basis_config($type, $data);
+    public static function unchecked(string $type, array $data, ?\stdClass $doc = null): int {
+        $basis = self::basis_config($type, $data, $doc);
         if (!$basis) {
             return 0;
         }

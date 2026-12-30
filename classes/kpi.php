@@ -287,10 +287,12 @@ class kpi {
      */
     public static function csv(string $program, string $year): string {
         $f = fopen('php://temp', 'w+');
-        fputcsv($f, ['KPI code', 'KPI', 'Target', 'Actual ' . $year, 'Previous year', 'Benchmark', 'Status', 'Analysis']);
+        fputcsv($f, [text::get('kpicsv_code'), text::get('kpicsv_kpi'), text::get('kpicsv_target'), text::get('kpi_actual', $year),
+            text::get('kpicsv_previous'), text::get('kpicsv_benchmark'), text::get('kpicsv_status'), text::get('kpicsv_analysis')]);
         foreach (self::rows($program, $year) as $r) {
             fputcsv($f, [$r['code'], $r['kpi'], $r['target'], $r['actual'], $r['previous'], $r['benchmark'],
-                $r['status'] === 'met' ? 'Met' : ($r['status'] === 'notmet' ? 'Not met' : ''), $r['note']]);
+                $r['status'] === 'met' ? text::get('kpicsv_met') : ($r['status'] === 'notmet' ? text::get('kpicsv_notmet') : ''),
+                $r['note']]);
         }
         rewind($f);
         $csv = "\xEF\xBB\xBF" . stream_get_contents($f);
@@ -309,7 +311,7 @@ class kpi {
         if (!isset($programs[$program])) {
             $program = (string)array_key_first($programs);
         }
-        $year = optional_param('year', '', PARAM_RAW_TRIMMED);
+        $year = plodash::year_param();
         if ($year === '') {
             $y = (int)date('Y');
             $year = ((int)date('n') >= 8 ? $y : $y - 1) . '-' . ((int)date('n') >= 8 ? $y + 1 : $y);
@@ -360,7 +362,7 @@ class kpi {
      * @return string
      */
     public static function render(moodle_url $baseurl): string {
-        global $OUTPUT;
+        global $OUTPUT, $PAGE;
         [$program, $year, $programs] = self::choice();
         if (!$programs) {
             return $OUTPUT->notification(get_string('plo_noprograms', 'local_ncaaaforms'), 'info', false);
@@ -403,19 +405,16 @@ class kpi {
         $assessed = count(array_filter($rows, function ($r) {
             return $r['status'] !== '';
         }));
-        $out .= html_writer::div(
-            html_writer::div(html_writer::div($met . ' / ' . $assessed, 'ncf-statnum') .
-                html_writer::div(get_string('kpi_stat_met', 'local_ncaaaforms'), 'ncf-statlabel'), 'ncf-stat') .
-            html_writer::div(html_writer::div($assessed . ' / ' . count($rows), 'ncf-statnum') .
-                html_writer::div(get_string('kpi_stat_entered', 'local_ncaaaforms', $year), 'ncf-statlabel'), 'ncf-stat'),
-            'ncf-plostats'
-        );
+        $out .= $OUTPUT->render_from_template('local_ncaaaforms/stats', ['stats' => [
+            ['num' => $met . ' / ' . $assessed, 'label' => get_string('kpi_stat_met', 'local_ncaaaforms')],
+            ['num' => $assessed . ' / ' . count($rows), 'label' => get_string('kpi_stat_entered', 'local_ncaaaforms', $year)],
+        ]]);
 
         $prevyear = self::previous_year($year);
         $head = '';
         foreach (
             ['KPI', get_string('kpi_target', 'local_ncaaaforms'), $prevyear ?: get_string('kpi_previous', 'local_ncaaaforms'),
-                get_string('kpi_actual', 'local_ncaaaforms', $year), get_string('kpi_benchmark', 'local_ncaaaforms'),
+                get_string('kpi_actual', 'local_ncaaaforms', s($year)), get_string('kpi_benchmark', 'local_ncaaaforms'),
                 get_string('status'), get_string('kpi_analysis', 'local_ncaaaforms')] as $h
         ) {
             $head .= html_writer::tag('th', s($h));
@@ -474,9 +473,7 @@ class kpi {
             );
         }
         $out .= $table;
-        return $out . html_writer::script('document.querySelectorAll(".ncf-kpi-suggest").forEach(function(b){' .
-            'b.addEventListener("click",function(){var i=b.closest("td").querySelector("input");' .
-            'i.value=b.getAttribute("data-value");' .
-            'i.focus();});});');
+        $PAGE->requires->js_call_amd('local_ncaaaforms/kpi', 'init');
+        return $out;
     }
 }
