@@ -20,8 +20,64 @@
  * @copyright  2026 Anthony Josh B. Martinez
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['core/notification'], function(Notification) {
+define(['core/notification', 'core/str'], function(Notification, Str) {
     'use strict';
+
+    /** Language strings used by the form engine, loaded by init(). */
+    var STRINGS = ['fe_src_course', 'fe_src_course_help', 'fe_src_grades', 'fe_src_grades_help', 'fe_src_outcomes',
+        'fe_src_outcomes_help', 'fe_week', 'fe_throughout', 'fe_belowtarget', 'fe_notmet', 'fe_clocode', 'fe_att_outcomes',
+        'fe_att_questions', 'fe_att_and', 'fe_att_evidence', 'fe_att_from', 'fe_choose', 'fe_clicktochoose',
+        'fe_clicktochoosesearch', 'fe_typeenter', 'fe_nooptions', 'fe_remove', 'fe_addvalue', 'fe_chooseortype', 'fe_applies',
+        'fe_nothing_aprbelow', 'fe_nothing_belowtarget', 'fe_nothing_prevplan', 'fe_nothingtitle', 'fe_nothing',
+        'fe_replacetitle', 'fe_replacerows', 'fe_replace', 'fe_prevnote', 'fe_earliercycle', 'fe_openit', 'fe_noprev',
+        'col_no', 'fe_actions', 'fe_pickcourse', 'fe_linkedtitle', 'fe_linked', 'fe_unlink', 'fe_useoutcome',
+        'fe_useoutcomedots', 'fe_moveup', 'fe_removerow', 'fe_additem', 'fe_noclos', 'fe_addrow', 'total', 'fe_change',
+        'fe_musttotal', 'fe_manualgrades', 'fe_calcgrades', 'fe_gradebook', 'fe_nogradebook', 'fe_calctitle', 'fe_calcreplace',
+        'gd_grades', 'gd_statuses', 'gd_students', 'gd_percentage', 'fe_lettergrades', 'fe_lettergradesof', 'domain_k',
+        'domain_s', 'domain_v', 'matrix_coursecode', 'fe_matrixempty', 'fe_required', 'fe_approvalnote', 'nospecs',
+        'fe_reviewernote', 'fe_copiedfrom', 'fe_fromcheck', 'fe_stillcorrect', 'fe_checkedsame', 'fe_updatedsince',
+        'fe_carrycount', 'fe_tocheck', 'fe_basisbanner', 'fe_startblank', 'fe_optional', 'fe_complete', 'fe_requireditems',
+        'fe_progress', 'fe_val_improvement', 'fe_val_devplan', 'fe_val_aprfollowup', 'fe_val_followup', 'fe_val_table',
+        'fe_val_total', 'fe_srchead', 'fe_srchelp', 'fe_nogradeitems', 'fe_nooutcomes', 'fe_setupoutcomes', 'fe_checkactivities',
+        'fe_frommoodle', 'fe_manual', 'fe_sections', 'fe_fixitems', 'fe_unchecked', 'fe_submittitle', 'fe_submitconfirm',
+        'fe_submit', 'val_achieved', 'val_notachieved', 'val_deniedentry', 'val_inprogress', 'val_incomplete', 'val_pass',
+        'val_fail', 'val_withdrawn'];
+    var STR = {};
+
+    /**
+     * A loaded language string, with {$a} or {$a->name} filled in.
+     *
+     * @param {string} key String identifier
+     * @param {*} a Value(s) for the placeholders
+     * @returns {string}
+     */
+    function t(key, a) {
+        var s = STR[key] === undefined ? '[[' + key + ']]' : STR[key];
+        if (a === undefined || a === null) {
+            return s;
+        }
+        if (typeof a === 'object') {
+            return s.replace(/\{\$a->(\w+)\}/g, function(m, p) {
+                return a[p] === undefined ? m : a[p];
+            });
+        }
+        return s.replace(/\{\$a\}/g, a);
+    }
+
+    /** Stored values that have a label in the user's language. */
+    var VALUES = {'Achieved': 'val_achieved', 'Not achieved': 'val_notachieved', 'Denied Entry': 'val_deniedentry',
+        'In Progress': 'val_inprogress', 'Incomplete': 'val_incomplete', 'Pass': 'val_pass', 'Fail': 'val_fail',
+        'Withdrawn': 'val_withdrawn'};
+
+    /**
+     * Label of a stored value.
+     *
+     * @param {string} v Value
+     * @returns {string}
+     */
+    function valueLabel(v) {
+        return VALUES[v] ? t(VALUES[v]) : v;
+    }
 
     var S = {schema: null, data: {}, ctx: {}, isnew: false, notes: {}, dirty: false, updaters: {}, sectionEls: {},
         rendering: null, basis: null, freshurl: ''};
@@ -122,12 +178,9 @@ define(['core/notification'], function(Notification) {
     /* ---------- data source (from Moodle or manual) ---------- */
 
     var SOURCES = [
-        {key: 'course', label: 'Course details & topics',
-            help: 'Course code, title, description and topics from the course sections.'},
-        {key: 'grades', label: 'Gradebook',
-            help: 'Assessment activities and weights, student numbers and the grade distribution.'},
-        {key: 'outcomes', label: 'Moodle Outcomes',
-            help: 'CLO text from Moodle Outcomes and CLO actual levels calculated from outcome grades.'}
+        {key: 'course', label: 'fe_src_course', help: 'fe_src_course_help'},
+        {key: 'grades', label: 'fe_src_grades', help: 'fe_src_grades_help'},
+        {key: 'outcomes', label: 'fe_src_outcomes', help: 'fe_src_outcomes_help'}
     ];
 
     /**
@@ -245,9 +298,10 @@ define(['core/notification'], function(Notification) {
         if (src === 'weeks') {
             var w = [];
             for (var j = 1; j <= (S.ctx.weeks || 18); j++) {
-                w.push('Week ' + j);
+                // The stored value stays in English; the label is in the user's language.
+                w.push({value: 'Week ' + j, label: t('fe_week', j)});
             }
-            w.push('Throughout the semester');
+            w.push({value: 'Throughout the semester', label: t('fe_throughout')});
             return toOpts(w);
         }
         if (src.indexOf('list:') === 0) {
@@ -285,24 +339,25 @@ define(['core/notification'], function(Notification) {
             case 'spec:topics':
                 return toOpts(S.ctx.spec ? S.ctx.spec.topics : []);
             case 'apr:targets':
-                var t = [];
+                var tg = [];
                 (S.data.plo_results || []).forEach(function(r) {
                     var low = r.actual !== '' && r.actual !== undefined && r.actual !== null &&
                         num(r.actual) < num(r.target === '' || r.target === undefined ? S.ctx.target : r.target);
-                    t.push({value: r.code, label: r.code + (low ? ' \u2013 below target' : '')});
+                    tg.push({value: r.code, label: low ? t('fe_belowtarget', r.code) : r.code});
                 });
                 (S.data.kpi_results || []).forEach(function(r) {
                     if (r.kpi && r.result === 'Not met') {
                         var c = String(r.kpi).split('|')[0].trim();
-                        t.push({value: c, label: c + ' \u2013 not met'});
+                        tg.push({value: c, label: t('fe_notmet', c)});
                     }
                 });
-                return t;
+                return tg;
             case 'report:clos':
                 var below = belowTarget();
                 return reportClos().map(function(r) {
                     var low = below.indexOf(r.code) >= 0;
-                    return {value: r.code, label: 'CLO ' + r.code + (low ? ' \u2013 below target' : '')};
+                    var lbl = t('fe_clocode', r.code);
+                    return {value: r.code, label: low ? t('fe_belowtarget', lbl) : lbl};
                 });
         }
         return [];
@@ -371,13 +426,13 @@ define(['core/notification'], function(Notification) {
         }
         var parts = [];
         if (c.outcomes) {
-            parts.push(c.outcomes + ' outcome rating item(s)');
+            parts.push(t('fe_att_outcomes', c.outcomes));
         }
         if (c.questions) {
-            parts.push(c.questions + ' quiz question(s) tagged CLO ' + r.code);
+            parts.push(t('fe_att_questions', {n: c.questions, code: r.code}));
         }
-        return 'From Moodle: ' + c.achieved + ' of ' + c.students + ' students achieved this CLO, based on ' +
-            (parts.join(' and ') || 'Moodle evidence') + '.';
+        return t('fe_att_from', {achieved: c.achieved, students: c.students,
+            basis: parts.join(t('fe_att_and')) || t('fe_att_evidence')});
     }
 
     /** The latest earlier report from a different cycle than this one. */
@@ -411,7 +466,7 @@ define(['core/notification'], function(Notification) {
      */
     function selectWidget(opts, value, set, def) {
         var s = el('select', {'class': 'custom-select form-control', id: def.id, disabled: def.disabled});
-        s.appendChild(el('option', {value: '', text: def.placeholder || 'Choose...'}));
+        s.appendChild(el('option', {value: '', text: def.placeholder || t('fe_choose')}));
         var found = false;
         opts.forEach(function(o) {
             var opt = el('option', {value: o.value, text: o.label});
@@ -488,8 +543,8 @@ define(['core/notification'], function(Notification) {
         var wrap = el('div', {'class': 'ncf-picker'});
         var chips = el('div', {'class': 'ncf-chips'});
         var input = el('input', {type: 'text', 'class': 'form-control form-control-sm', id: def.id,
-            placeholder: opts.length ? 'Click to choose' + (opts.length > 8 ? ' or type to search' : '') + '...' :
-                (def.allowcustom ? 'Type and press Enter...' : 'No options available'), autocomplete: 'off'});
+            placeholder: opts.length ? t(opts.length > 8 ? 'fe_clicktochoosesearch' : 'fe_clicktochoose') :
+                t(def.allowcustom ? 'fe_typeenter' : 'fe_nooptions'), autocomplete: 'off'});
         var list = el('div', {'class': 'ncf-picklist', role: 'listbox'});
         var focused = false;
 
@@ -538,7 +593,7 @@ define(['core/notification'], function(Notification) {
         function draw() {
             chips.innerHTML = '';
             value.forEach(function(v) {
-                var x = el('button', {type: 'button', 'class': 'ncf-chip-x', 'aria-label': 'Remove', text: '×',
+                var x = el('button', {type: 'button', 'class': 'ncf-chip-x', 'aria-label': t('fe_remove'), text: '×',
                     onclick: function() {
                         value = value.filter(function(y) {
                             return y !== v;
@@ -564,7 +619,7 @@ define(['core/notification'], function(Notification) {
                 return o.label.toLowerCase() === q;
             });
             if (def.allowcustom && q && !exact) {
-                list.appendChild(el('div', {'class': 'ncf-pickitem ncf-pickadd', text: 'Add "' + input.value.trim() + '"',
+                list.appendChild(el('div', {'class': 'ncf-pickitem ncf-pickadd', text: t('fe_addvalue', input.value.trim()),
                     onmousedown: function(e) {
                         e.preventDefault();
                         add(input.value.trim());
@@ -609,7 +664,7 @@ define(['core/notification'], function(Notification) {
     function comboWidget(opts, value, set, def) {
         var listid = nextId();
         var input = el('input', {type: 'text', 'class': 'form-control', id: def.id, list: listid, value: value || '',
-            placeholder: opts.length ? 'Choose from the list or type...' : '', autocomplete: 'off'});
+            placeholder: opts.length ? t('fe_chooseortype') : '', autocomplete: 'off'});
         var dl = el('datalist', {id: listid});
         opts.forEach(function(o) {
             dl.appendChild(el('option', {value: o.value}));
@@ -677,19 +732,19 @@ define(['core/notification'], function(Notification) {
                 });
                 return el('div', {'class': 'custom-control custom-checkbox'}, [cb,
                     el('label', {'class': 'custom-control-label', 'for': id}, [el('span', {'class': 'sr-only',
-                        text: 'Applies'})])]);
+                        text: t('fe_applies')})])]);
             case 'readonly':
                 return el('div', {'class': 'ncf-ro', text: value || ''});
             default:
-                var t = el('input', {type: 'text', 'class': 'form-control', id: def.id, value: value || '',
+                var inp = el('input', {type: 'text', 'class': 'form-control', id: def.id, value: value || '',
                     readonly: def.readonly});
-                t.addEventListener('input', function() {
-                    set(t.value, false);
+                inp.addEventListener('input', function() {
+                    set(inp.value, false);
                 });
-                t.addEventListener('change', function() {
-                    set(t.value, true);
+                inp.addEventListener('change', function() {
+                    set(inp.value, true);
                 });
-                return t;
+                return inp;
         }
     }
 
@@ -854,17 +909,14 @@ define(['core/notification'], function(Notification) {
         }
         if (!rows || !hasRows(rows)) {
             if (ask) {
-                var nothing = {
-                    aprbelow: 'Every PLO below target already has an action.',
-                    belowtarget: 'Every CLO below target already has an action.',
-                    prevplan: 'No improvement plan was found in an earlier Course Report of this course.'
-                };
-                Notification.alert('Nothing to import', nothing[source] || 'Nothing was found in Moodle to import for this table.');
+                var nothing = ['aprbelow', 'belowtarget', 'prevplan'].indexOf(source) >= 0 ? t('fe_nothing_' + source) :
+                    t('fe_nothing');
+                Notification.alert(t('fe_nothingtitle'), nothing);
             }
             return false;
         }
         if (ask && hasRows(S.data[def.key])) {
-            Notification.saveCancelPromise('Replace the rows?', 'Replace the rows already in this table?', 'Replace')
+            Notification.saveCancelPromise(t('fe_replacetitle'), t('fe_replacerows'), t('fe_replace'))
                 .then(function() {
                     S.data[def.key] = rows;
                     return finish();
@@ -998,11 +1050,10 @@ define(['core/notification'], function(Notification) {
             var pr = prevReport();
             wrap.appendChild(el('div', {'class': 'small ncf-prevnote mb-1'}, pr ? [
                 el('i', {'class': 'fa fa-history mr-1', 'aria-hidden': 'true'}),
-                document.createTextNode('"Previous cycle" compares each CLO with the Course Report for ' +
-                    (pr.cycle || 'an earlier cycle') + ' (' + pr.statuslabel + '). '),
-                el('a', {href: pr.url, target: '_blank', text: 'Open it'})] :
-                [document.createTextNode('No Course Report from an earlier cycle yet: ' +
-                    'the "Previous cycle" column will fill in next year.')]));
+                document.createTextNode(t('fe_prevnote', {cycle: pr.cycle || t('fe_earliercycle'), status: pr.statuslabel}) +
+                    ' '),
+                el('a', {href: pr.url, target: '_blank', text: t('fe_openit')})] :
+                [document.createTextNode(t('fe_noprev'))]));
         }
 
         var table = el('table', {'class': 'table table-sm table-bordered ncf-edittable'});
@@ -1010,13 +1061,13 @@ define(['core/notification'], function(Notification) {
         if (mode === 'fixed') {
             headRow.appendChild(el('th', {text: def.rowheader || ''}));
         } else if (mode === 'repeat') {
-            headRow.appendChild(el('th', {'class': 'ncf-no', text: 'No'}));
+            headRow.appendChild(el('th', {'class': 'ncf-no', text: t('col_no')}));
         }
         cols.forEach(function(c) {
             headRow.appendChild(el('th', {text: c.label, style: c.width ? 'width:' + c.width : null}));
         });
         if (mode !== 'fixed' && !def.noadd) {
-            headRow.appendChild(el('th', {'class': 'ncf-act'}, [el('span', {'class': 'sr-only', text: 'Actions'})]));
+            headRow.appendChild(el('th', {'class': 'ncf-act'}, [el('span', {'class': 'sr-only', text: t('fe_actions')})]));
         }
         table.appendChild(el('thead', {}, [headRow]));
         var tbody = el('tbody');
@@ -1077,7 +1128,7 @@ define(['core/notification'], function(Notification) {
                     markDirty();
                     rerenderSection(sectionKey);
                     S.dependents('courses');
-                }, {placeholder: 'Pick a course...'}));
+                }, {placeholder: t('fe_pickcourse')}));
                 return td;
             }
             if (c.type === 'combo' && c.multiline) {
@@ -1128,9 +1179,8 @@ define(['core/notification'], function(Notification) {
             function drawLink() {
                 link.innerHTML = '';
                 if (row.outcomeid) {
-                    link.appendChild(el('span', {'class': 'badge badge-info', title: 'The Course Report calculates the ' +
-                        'actual level of this CLO from this Moodle outcome.', text: 'Linked to Moodle outcome'}));
-                    link.appendChild(el('button', {type: 'button', 'class': 'btn btn-link btn-sm p-0 ml-1', text: 'unlink',
+                    link.appendChild(el('span', {'class': 'badge badge-info', title: t('fe_linkedtitle'), text: t('fe_linked')}));
+                    link.appendChild(el('button', {type: 'button', 'class': 'btn btn-link btn-sm p-0 ml-1', text: t('fe_unlink'),
                         onclick: function() {
                             row.outcomeid = null;
                             markDirty();
@@ -1138,8 +1188,8 @@ define(['core/notification'], function(Notification) {
                         }}));
                 }
             }
-            var sel = el('select', {'class': 'custom-select custom-select-sm mt-1', 'aria-label': 'Use a Moodle outcome'});
-            sel.appendChild(el('option', {value: '', text: 'Use a Moodle outcome...'}));
+            var sel = el('select', {'class': 'custom-select custom-select-sm mt-1', 'aria-label': t('fe_useoutcome')});
+            sel.appendChild(el('option', {value: '', text: t('fe_useoutcomedots')}));
             opts.forEach(function(o) {
                 sel.appendChild(el('option', {value: String(o.id), text: o.label}));
             });
@@ -1182,8 +1232,8 @@ define(['core/notification'], function(Notification) {
             if (mode !== 'fixed' && !def.noadd) {
                 var acts = el('td', {'class': 'ncf-act'});
                 if (i > 0) {
-                    acts.appendChild(el('button', {type: 'button', 'class': 'btn btn-sm btn-link p-0 mr-1', title: 'Move up',
-                        html: '<i class="fa fa-arrow-up" aria-hidden="true"></i><span class="sr-only">Move up</span>',
+                    acts.appendChild(el('button', {type: 'button', 'class': 'btn btn-sm btn-link p-0 mr-1', title: t('fe_moveup'),
+                        html: '<i class="fa fa-arrow-up" aria-hidden="true"></i>', 'aria-label': t('fe_moveup'),
                         onclick: function() {
                             rowsArr.splice(i - 1, 0, rowsArr.splice(i, 1)[0]);
                             markDirty();
@@ -1191,8 +1241,9 @@ define(['core/notification'], function(Notification) {
                             S.dependents(def.key);
                         }}));
                 }
-                acts.appendChild(el('button', {type: 'button', 'class': 'btn btn-sm btn-link text-danger p-0', title: 'Remove row',
-                    html: '<i class="fa fa-trash" aria-hidden="true"></i><span class="sr-only">Remove row</span>',
+                acts.appendChild(el('button', {type: 'button', 'class': 'btn btn-sm btn-link text-danger p-0',
+                    title: t('fe_removerow'),
+                    html: '<i class="fa fa-trash" aria-hidden="true"></i>', 'aria-label': t('fe_removerow'),
                     onclick: function() {
                         rowsArr.splice(i, 1);
                         markDirty();
@@ -1237,11 +1288,11 @@ define(['core/notification'], function(Notification) {
                 });
                 if (!def.noadd) {
                     tbody.appendChild(el('tr', {'class': 'ncf-addrow'}, [el('td', {colspan: ncols},
-                        [addButton(rowsArr, 'Add ' + g.label.replace(/^[\d.]+\s*/, '') + ' item')])]));
+                        [addButton(rowsArr, t('fe_additem', g.label.replace(/^[\d.]+\s*/, '')))])]));
                 }
                 if (def.noadd && !rowsArr.length) {
                     tbody.appendChild(el('tr', {}, [el('td', {colspan: ncols, 'class': 'text-muted small',
-                        text: 'No CLOs - use the button above to load them.'})]));
+                        text: t('fe_noclos')})]));
                 }
             });
         } else if (mode === 'fixed') {
@@ -1253,13 +1304,14 @@ define(['core/notification'], function(Notification) {
                 tbody.appendChild(rowEl(row, i, data, null, el('td', {'class': 'ncf-no', text: (i + 1) + '.'})));
             });
             if (!def.noadd) {
-                tbody.appendChild(el('tr', {'class': 'ncf-addrow'}, [el('td', {colspan: ncols}, [addButton(data, 'Add row')])]));
+                tbody.appendChild(el('tr', {'class': 'ncf-addrow'}, [el('td', {colspan: ncols},
+                    [addButton(data, t('fe_addrow'))])]));
             }
         }
 
         var totalCells = {};
         if (def.totalrow && mode !== 'grouped') {
-            var tr = el('tr', {'class': 'ncf-total'}, [el('th', {text: 'Total'})]);
+            var tr = el('tr', {'class': 'ncf-total'}, [el('th', {text: t('total')})]);
             cols.forEach(function(c) {
                 var th = el('th');
                 totalCells[c.key] = th;
@@ -1290,14 +1342,14 @@ define(['core/notification'], function(Notification) {
                             var d = round(num(a) - num(v), 1);
                             cc.td.appendChild(el('div', {'class': 'small ' + (d > 0 ? 'text-success' : (d < 0
                                 ? 'text-danger' : 'text-muted')),
-                                title: 'Change since the previous cycle',
+                                title: t('fe_change'),
                                 text: d > 0 ? '\u25B2 +' + d : (d < 0 ? '\u25BC ' + d : '= 0')}));
                         }
                     }
                 } else if (cc.col.type === 'status') {
                     if (v) {
                         cc.td.appendChild(el('span', {'class': 'badge ' + (v === 'Achieved' ? 'badge-success' : 'badge-danger'),
-                            text: v}));
+                            text: valueLabel(v)}));
                     }
                 } else {
                     cc.td.appendChild(el('span', {'class': 'ncf-calc', text: v === '' ? '' : v + (cc.col.type === 'pct'
@@ -1316,12 +1368,12 @@ define(['core/notification'], function(Notification) {
             });
             var msgs = [];
             Object.keys(def.musttotal || {}).forEach(function(k) {
-                var t = round(totals[k] || 0, 2);
-                if (allRows.length && t !== def.musttotal[k]) {
+                var tot = round(totals[k] || 0, 2);
+                if (allRows.length && tot !== def.musttotal[k]) {
                     var c = cols.filter(function(x) {
                         return x.key === k;
                     })[0];
-                    msgs.push(c.label + ' must total ' + def.musttotal[k] + (c.suffix || '') + ' (currently ' + t + ').');
+                    msgs.push(t('fe_musttotal', {label: c.label, total: def.musttotal[k] + (c.suffix || ''), now: tot}));
                     if (totalCells[k]) {
                         totalCells[k].classList.add('text-danger');
                     }
@@ -1353,18 +1405,16 @@ define(['core/notification'], function(Notification) {
         var wrap = el('div');
         if (!isAuto('grades')) {
             wrap.appendChild(el('p', {'class': 'small text-muted',
-                text: 'Entered manually: type the number of students for each grade.'}));
+                text: t('fe_manualgrades')}));
         }
         wrap.appendChild(el('div', {'class': 'ncf-toolbar' + (isAuto('grades') ? '' : ' d-none')}, [el('button', {type: 'button',
             'class': 'btn btn-sm btn-outline-secondary',
-            html: '<i class="fa fa-calculator" aria-hidden="true"></i> Calculate from the Moodle gradebook (course total)',
             onclick: function() {
                 if (!S.ctx.gradedist) {
-                    Notification.alert('Gradebook', 'No gradebook data available.');
+                    Notification.alert(t('fe_gradebook'), t('fe_nogradebook'));
                     return;
                 }
-                Notification.saveCancelPromise('Calculate from the gradebook',
-                    'Replace the numbers with those calculated from the gradebook?', 'Replace')
+                Notification.saveCancelPromise(t('fe_calctitle'), t('fe_calcreplace'), t('fe_replace'))
                     .then(function() {
                         S.data[def.key] = clone(S.ctx.gradedist);
                         markDirty();
@@ -1374,17 +1424,17 @@ define(['core/notification'], function(Notification) {
                     .catch(function() {
                         return false;
                     });
-            }})]));
-        var h1 = el('tr', {}, [el('th', {rowspan: 2}), el('th', {colspan: def.grades.length, text: 'Grades'}),
-            el('th', {colspan: def.statuses.length, text: 'Status Distributions'})]);
+            }}, [el('i', {'class': 'fa fa-calculator', 'aria-hidden': 'true'}), ' ' + t('fe_calcgrades')])]));
+        var h1 = el('tr', {}, [el('th', {rowspan: 2}), el('th', {colspan: def.grades.length, text: t('gd_grades')}),
+            el('th', {colspan: def.statuses.length, text: t('gd_statuses')})]);
         var h2 = el('tr');
-        var r1 = el('tr', {}, [el('th', {text: 'Number of Students'})]);
-        var r2 = el('tr', {}, [el('th', {text: 'Percentage'})]);
+        var r1 = el('tr', {}, [el('th', {text: t('gd_students')})]);
+        var r2 = el('tr', {}, [el('th', {text: t('gd_percentage')})]);
         var pcts = {};
         all.forEach(function(k) {
-            h2.appendChild(el('th', {text: k}));
+            h2.appendChild(el('th', {text: valueLabel(k)}));
             var input = el('input', {type: 'number', min: 0, step: 1, 'class': 'form-control form-control-sm ncf-num',
-                'aria-label': k, value: v.counts[k] === undefined ? '' : v.counts[k]});
+                'aria-label': valueLabel(k), value: v.counts[k] === undefined ? '' : v.counts[k]});
             input.addEventListener('input', function() {
                 v.counts[k] = input.value;
                 markDirty();
@@ -1411,8 +1461,7 @@ define(['core/notification'], function(Notification) {
             });
             var started = num(S.data.students_start);
             info.className = 'small mt-1 ' + (started && gsum !== started ? 'text-warning' : 'text-muted');
-            info.textContent = 'Students with a letter grade: ' + gsum +
-                (started ? ' of ' + started + ' starting the course.' : '.');
+            info.textContent = started ? t('fe_lettergradesof', {n: gsum, started: started}) : t('fe_lettergrades', gsum);
         }
         pushUpdater(update);
         wrap.appendChild(el('div', {'class': 'table-responsive'}, [el('table',
@@ -1432,9 +1481,9 @@ define(['core/notification'], function(Notification) {
      */
     function renderMatrix(def) {
         var plos = S.data[def.colsfrom] || {};
-        var groups = [['k', 'Knowledge and understanding'], ['s', 'Skills'], ['v', 'Values, Autonomy, and Responsibility']];
+        var groups = [['k', t('domain_k')], ['s', t('domain_s')], ['v', t('domain_v')]];
         var cols = [];
-        var h1 = el('tr', {}, [el('th', {rowspan: 2, text: 'Course code & No.'})]);
+        var h1 = el('tr', {}, [el('th', {rowspan: 2, text: t('matrix_coursecode')})]);
         var h2 = el('tr');
         groups.forEach(function(g) {
             var codes = (plos[g[0]] || []).map(function(p) {
@@ -1456,8 +1505,7 @@ define(['core/notification'], function(Notification) {
             return r.code || r.title;
         });
         if (!cols.length || !rows.length) {
-            return el('div', {'class': 'alert alert-info', text: 'Add PLOs in section B and courses in section C.2 - ' +
-                'the matrix is built automatically from them.'});
+            return el('div', {'class': 'alert alert-info', text: t('fe_matrixempty')});
         }
         var m = S.data[def.key] && typeof S.data[def.key] === 'object' && !Array.isArray(S.data[def.key]) ?
             S.data[def.key] : {};
@@ -1573,7 +1621,7 @@ define(['core/notification'], function(Notification) {
         if (f.label && ['approval', 'speclinks'].indexOf(f.type) < 0) {
             var lbl = el('label', {'for': id, 'class': 'ncf-label', text: f.label});
             if (f.required) {
-                lbl.appendChild(el('span', {'class': 'text-danger ml-1', title: 'Required', text: '*'}));
+                lbl.appendChild(el('span', {'class': 'text-danger ml-1', title: t('fe_required'), text: '*'}));
             }
             box.appendChild(lbl);
         }
@@ -1590,7 +1638,7 @@ define(['core/notification'], function(Notification) {
                 break;
             case 'approval':
                 w = el('div', {'class': 'alert alert-secondary mb-0',
-                    text: 'Completed by the approver (council/committee, reference number and date) when the form is approved.'});
+                    text: t('fe_approvalnote')});
                 break;
             case 'speclinks':
                 var links = (S.ctx.courses || []).filter(function(c) {
@@ -1598,7 +1646,7 @@ define(['core/notification'], function(Notification) {
                 });
                 w = links.length ? el('ul', {}, links.map(function(c) {
                     return el('li', {text: c.label});
-                })) : el('div', {'class': 'text-muted', text: 'No approved Course Specifications for this program yet.'});
+                })) : el('div', {'class': 'text-muted', text: t('nospecs')});
                 break;
             default:
                 w = widget(Object.assign({}, f, {id: id}), S.data[f.key], function(v, structural) {
@@ -1634,7 +1682,7 @@ define(['core/notification'], function(Notification) {
         S.rendering = sec.key;
         S.updaters[sec.key] = [];
         if (S.notes[sec.key]) {
-            body.appendChild(el('div', {'class': 'alert alert-warning'}, [el('strong', {text: 'Reviewer note: '}),
+            body.appendChild(el('div', {'class': 'alert alert-warning'}, [el('strong', {text: t('fe_reviewernote') + ' '}),
                 document.createTextNode(S.notes[sec.key])]));
         }
         if (sec.note) {
@@ -1703,17 +1751,17 @@ define(['core/notification'], function(Notification) {
         m.el.innerHTML = '';
         var v = 'v' + (S.basis.version || '');
         if (st === 'carried') {
-            m.el.appendChild(el('span', {'class': 'badge badge-warning', title: 'Copied from ' + S.basis.label,
-                text: 'From ' + v + ' \u2013 please check'}));
-            m.el.appendChild(el('button', {type: 'button', 'class': 'btn btn-link btn-sm p-0 ml-2', text: 'Still correct',
+            m.el.appendChild(el('span', {'class': 'badge badge-warning', title: t('fe_copiedfrom', S.basis.label),
+                text: t('fe_fromcheck', v)}));
+            m.el.appendChild(el('button', {type: 'button', 'class': 'btn btn-link btn-sm p-0 ml-2', text: t('fe_stillcorrect'),
                 onclick: function() {
                     S.data._confirmed = (S.data._confirmed || []).concat([m.key]);
                     markDirty();
                 }}));
         } else if (st === 'checked') {
-            m.el.appendChild(el('span', {'class': 'badge badge-light border', text: '\u2713 Checked (same as ' + v + ')'}));
+            m.el.appendChild(el('span', {'class': 'badge badge-light border', text: '\u2713 ' + t('fe_checkedsame', v)}));
         } else {
-            m.el.appendChild(el('span', {'class': 'badge badge-info', text: 'Updated since ' + v}));
+            m.el.appendChild(el('span', {'class': 'badge badge-info', text: t('fe_updatedsince', v)}));
         }
     }
 
@@ -1745,13 +1793,13 @@ define(['core/notification'], function(Notification) {
         CARRY.forEach(drawCarry);
         var c = carryCounts();
         if (carryBanner) {
-            carryBanner.textContent = c.carried + ' to check \u00B7 ' + c.checked + ' checked \u00B7 ' + c.updated + ' updated';
+            carryBanner.textContent = t('fe_carrycount', c);
             carryBanner.className = 'badge ' + (c.carried ? 'badge-warning' : 'badge-success') + ' ncf-carrycount';
         }
         Object.keys(tocItems).forEach(function(k) {
             var pill = tocItems[k].querySelector('.ncf-tocpill');
             if (pill) {
-                pill.textContent = c.bysec[k] ? c.bysec[k] + ' to check' : '';
+                pill.textContent = c.bysec[k] ? t('fe_tocheck', c.bysec[k]) : '';
                 pill.style.display = c.bysec[k] ? '' : 'none';
             }
         });
@@ -1763,12 +1811,10 @@ define(['core/notification'], function(Notification) {
     function renderBasisBanner() {
         carryBanner = el('span', {'class': 'badge badge-warning ncf-carrycount'});
         var kids = [el('i', {'class': 'fa fa-clone mr-2', 'aria-hidden': 'true'}),
-            document.createTextNode('This form starts from '),
             el('a', {href: S.basis.url, target: '_blank', text: S.basis.label}),
-            document.createTextNode('. Answers copied from it are marked: change what is different, or click ' +
-                '"Still correct". '), carryBanner];
+            document.createTextNode(' ' + t('fe_basisbanner') + ' '), carryBanner];
         if (S.freshurl) {
-            kids.push(el('a', {href: S.freshurl, 'class': 'ml-3 small', text: 'Start with a blank form instead'}));
+            kids.push(el('a', {href: S.freshurl, 'class': 'ml-3 small', text: t('fe_startblank')}));
         }
         return el('div', {'class': 'alert alert-info ncf-basisbanner'}, kids);
     }
@@ -1796,20 +1842,20 @@ define(['core/notification'], function(Notification) {
             var badge = item.querySelector('.ncf-tocstate');
             if (st.req === 0) {
                 badge.className = 'ncf-tocstate ncf-opt';
-                badge.title = 'Optional';
+                badge.title = t('fe_optional');
             } else if (st.done === st.req) {
                 badge.className = 'ncf-tocstate ncf-done';
-                badge.title = 'Complete';
+                badge.title = t('fe_complete');
             } else {
                 badge.className = 'ncf-tocstate ncf-todo';
-                badge.title = st.done + ' of ' + st.req + ' required items';
+                badge.title = t('fe_requireditems', {done: st.done, req: st.req});
             }
         });
         var pct = totalReq ? Math.round(totalDone / totalReq * 100) : 100;
         if (progressBar) {
             progressBar.style.width = pct + '%';
             progressBar.setAttribute('aria-valuenow', pct);
-            progressText.textContent = pct + '% of required items complete';
+            progressText.textContent = t('fe_progress', pct);
         }
     }
 
@@ -1835,8 +1881,7 @@ define(['core/notification'], function(Notification) {
             });
             belowTarget().forEach(function(c) {
                 if (!have[c]) {
-                    problems.push({sec: secByKey.improvement, text: 'Course Improvement Plan: add an action for CLO ' + c +
-                        ' (below target)'});
+                    problems.push({sec: secByKey.improvement, text: t('fe_val_improvement', c)});
                 }
             });
         }
@@ -1850,39 +1895,37 @@ define(['core/notification'], function(Notification) {
             (S.data.plo_results || []).forEach(function(r) {
                 if (r.code && !hv[r.code] && r.actual !== '' && r.actual !== undefined && r.actual !== null &&
                         num(r.actual) < num(r.target === '' || r.target === undefined ? S.ctx.target : r.target)) {
-                    problems.push({sec: secByKey.devplan, text: 'Program Development Plan: add an action for ' + r.code +
-                        ' (below target)'});
+                    problems.push({sec: secByKey.devplan, text: t('fe_val_devplan', r.code)});
                 }
             });
         }
         if (secByKey.apr_followup) {
             (S.data.apr_followup || []).forEach(function(r, i) {
                 if (!r.status) {
-                    problems.push({sec: secByKey.apr_followup, text: 'Follow-up of last year\'s plan: give the status of action ' +
-                        (i + 1)});
+                    problems.push({sec: secByKey.apr_followup, text: t('fe_val_aprfollowup', i + 1)});
                 }
             });
         }
         if (secByKey.followup) {
             (S.data.followup || []).forEach(function(r, i) {
                 if (!r.status) {
-                    problems.push({sec: secByKey.followup, text: 'Follow-up of the previous plan: give the status of action ' +
-                        (i + 1)});
+                    problems.push({sec: secByKey.followup, text: t('fe_val_followup', i + 1)});
                 }
             });
         }
         S.schema.sections.forEach(function(sec) {
             sec.fields.forEach(function(f) {
                 if (f.required && fieldVisible(f) && !fieldFilled(f)) {
-                    problems.push({sec: sec, text: sec.title + ': ' + (f.label || 'table')});
+                    problems.push({sec: sec, text: sec.title + ': ' + (f.label || t('fe_val_table'))});
                 }
                 if (f.type === 'table' && f.musttotal && fieldVisible(f) && tableFilled(f, S.data[f.key])) {
                     Object.keys(f.musttotal).forEach(function(k) {
-                        var t = round((S.data[f.key] || []).reduce(function(a, r) {
+                        var sum = round((S.data[f.key] || []).reduce(function(a, r) {
                             return a + num(r[k]);
                         }, 0), 2);
-                        if (t !== f.musttotal[k]) {
-                            problems.push({sec: sec, text: sec.title + ': total must be ' + f.musttotal[k] + ' (now ' + t + ')'});
+                        if (sum !== f.musttotal[k]) {
+                            problems.push({sec: sec,
+                                text: sec.title + ': ' + t('fe_val_total', {total: f.musttotal[k], now: sum})});
                         }
                     });
                 }
@@ -2028,29 +2071,28 @@ define(['core/notification'], function(Notification) {
         var av = S.ctx.available || {};
         var card = el('div', {'class': 'card ncf-sourcecard mb-3'});
         card.appendChild(el('div', {'class': 'card-header ncf-sourcehead'}, [
-            el('strong', {text: 'Where should the data come from?'}),
-            el('span', {'class': 'small ml-2', text: 'Choose "Enter manually" for anything this course does not keep in Moodle.'})
+            el('strong', {text: t('fe_srchead')}),
+            el('span', {'class': 'small ml-2', text: t('fe_srchelp')})
         ]));
         var body = el('div', {'class': 'card-body py-2'});
         SOURCES.filter(function(src) {
             return (S.schema.sources || []).indexOf(src.key) >= 0;
         }).forEach(function(src) {
             var row = el('div', {'class': 'ncf-sourcerow'});
-            var info = el('div', {'class': 'ncf-sourceinfo'}, [el('div', {'class': 'font-weight-bold', text: src.label}),
-                el('div', {'class': 'small text-muted', text: src.help})]);
+            var info = el('div', {'class': 'ncf-sourceinfo'}, [el('div', {'class': 'font-weight-bold', text: t(src.label)}),
+                el('div', {'class': 'small text-muted', text: t(src.help)})]);
             if (av[src.key] === false) {
                 info.appendChild(el('div', {'class': 'small text-warning',
-                    text: src.key === 'grades' ? 'This course has no gradebook items.' : 'This course has no Moodle Outcomes.'}));
+                    text: t(src.key === 'grades' ? 'fe_nogradeitems' : 'fe_nooutcomes')}));
             }
             if (src.key === 'outcomes' && S.ctx.setupurl) {
-                info.appendChild(el('a', {'class': 'small', href: S.ctx.setupurl, target: '_blank',
-                    html: '<i class="fa fa-magic" aria-hidden="true"></i> ' + (av.outcomes === false ?
-                        'Set up CLO outcomes in this course from the Course Specification' :
-                        'Check which activities assess each CLO')}));
+                info.appendChild(el('a', {'class': 'small', href: S.ctx.setupurl, target: '_blank'},
+                    [el('i', {'class': 'fa fa-magic', 'aria-hidden': 'true'}),
+                    ' ' + t(av.outcomes === false ? 'fe_setupoutcomes' : 'fe_checkactivities')]));
             }
             var group = el('div', {'class': 'btn-group btn-group-sm ncf-sourcetoggle', role: 'group',
-                'aria-label': src.label});
-            [['auto', 'From Moodle'], ['manual', 'Enter manually']].forEach(function(opt) {
+                'aria-label': t(src.label)});
+            [['auto', t('fe_frommoodle')], ['manual', t('fe_manual')]].forEach(function(opt) {
                 var active = (isAuto(src.key) ? 'auto' : 'manual') === opt[0];
                 group.appendChild(el('button', {type: 'button', 'class': 'btn ' + (active ? 'btn-primary'
                     : 'btn-outline-secondary'),
@@ -2083,9 +2125,27 @@ define(['core/notification'], function(Notification) {
     }
 
     /**
-     * Start the form engine.
+     * Start the form engine: load its language strings, then build the form.
      */
     function init() {
+        if (!document.getElementById('ncf-config')) {
+            return;
+        }
+        Str.get_strings(STRINGS.map(function(k) {
+            return {key: k, component: 'local_ncaaaforms'};
+        })).then(function(values) {
+            STRINGS.forEach(function(k, i) {
+                STR[k] = values[i];
+            });
+            start();
+            return true;
+        }).catch(Notification.exception);
+    }
+
+    /**
+     * Build the form.
+     */
+    function start() {
         var cfgEl = document.getElementById('ncf-config');
         var root = document.getElementById('ncf-root');
         var form = document.getElementById('ncf-form');
@@ -2144,7 +2204,7 @@ define(['core/notification'], function(Notification) {
 
         // Layout.
         var layout = el('div', {'class': 'row'});
-        var side = el('nav', {'class': 'col-lg-3 ncf-side', 'aria-label': 'Form sections'});
+        var side = el('nav', {'class': 'col-lg-3 ncf-side', 'aria-label': t('fe_sections')});
         var main = el('div', {'class': 'col-lg-9'});
         layout.appendChild(side);
         layout.appendChild(main);
@@ -2174,7 +2234,7 @@ define(['core/notification'], function(Notification) {
             var li = el('li', {}, [el('span', {'class': 'ncf-tocstate'}), link,
                 el('span', {'class': 'badge badge-warning ml-1 ncf-tocpill', style: 'display:none'})]);
             if (S.notes[sec.key]) {
-                li.appendChild(el('i', {'class': 'fa fa-comment text-warning ml-1', title: 'Reviewer note'}));
+                li.appendChild(el('i', {'class': 'fa fa-comment text-warning ml-1', title: t('fe_reviewernote')}));
             }
             tocItems[sec.key] = li;
             toc.appendChild(li);
@@ -2217,7 +2277,7 @@ define(['core/notification'], function(Notification) {
                 if (problems.length) {
                     e.preventDefault();
                     box.innerHTML = '';
-                    box.appendChild(el('strong', {text: 'Please complete these items before submitting:'}));
+                    box.appendChild(el('strong', {text: t('fe_fixitems')}));
                     box.appendChild(el('ul', {'class': 'mb-0'}, problems.map(function(p) {
                         return el('li', {}, [el('a', {href: '#ncf-sec-' + p.sec.key, text: p.text})]);
                     })));
@@ -2228,10 +2288,8 @@ define(['core/notification'], function(Notification) {
                 if (!S.confirmed) {
                     e.preventDefault();
                     var cc = S.basis ? carryCounts() : null;
-                    var extra = cc && cc.carried ? cc.carried + ' answer(s) copied from the previous version have not been ' +
-                        'checked yet. ' : '';
-                    Notification.saveCancelPromise('Submit for review',
-                        extra + 'Submit this form for review? You will not be able to edit it while it is under review.', 'Submit')
+                    var extra = cc && cc.carried ? t('fe_unchecked', cc.carried) + ' ' : '';
+                    Notification.saveCancelPromise(t('fe_submittitle'), extra + t('fe_submitconfirm'), t('fe_submit'))
                         .then(function() {
                             S.confirmed = true;
                             var act = el('input', {type: 'hidden', name: 'action', value: 'submit'});
