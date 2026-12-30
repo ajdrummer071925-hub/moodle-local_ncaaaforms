@@ -26,7 +26,7 @@ require_once(__DIR__ . '/../../config.php');
 
 require_login();
 $program = required_param('program', PARAM_RAW_TRIMMED);
-$year = optional_param('year', '', PARAM_RAW_TRIMMED);
+$year = \local_ncaaaforms\plodash::year_param();
 if (!\local_ncaaaforms\plodash::can_view()) {
     throw new required_capability_exception(context_system::instance(), 'local/ncaaaforms:review', 'nopermissions', '');
 }

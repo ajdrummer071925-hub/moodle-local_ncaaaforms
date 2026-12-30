@@ -90,6 +90,12 @@ if (data_submitted() && confirm_sesskey()) {
     if (!is_array($postdata)) {
         $errors[] = get_string('invaliddata', 'local_ncaaaforms');
     } else {
+        // The basis document is decided on the server, never taken from the browser.
+        $basis = \local_ncaaaforms\carry::trusted_basis($doc, $postdata);
+        unset($postdata['_basis']);
+        if ($basis) {
+            $postdata['_basis'] = $basis;
+        }
         if ($action === 'submit') {
             $errors = array_merge(
                 schema::missing_required($schema, $postdata),
@@ -131,7 +137,7 @@ $config = [
     'ctx' => moodledata::build($type, $course, (int)$doc->id),
     'isnew' => $isnew,
     'notes' => json_decode($doc->reviewnotes ?? '', true) ?: new stdClass(),
-    'basis' => \local_ncaaaforms\carry::basis_config($type, $data),
+    'basis' => \local_ncaaaforms\carry::basis_config($type, $data, $doc),
     'freshurl' => (!$doc->id && !empty($data['_basis'])) ?
         (new moodle_url('/local/ncaaaforms/edit.php', array_filter(['type' => $type, 'courseid' => $courseid,
             'fresh' => 1])))->out(false) : '',

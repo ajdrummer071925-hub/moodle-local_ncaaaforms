@@ -76,9 +76,9 @@ $action = optional_param('action', '', PARAM_ALPHA);
 if ($action === 'template') {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="ncaaa_tasks_template.csv"');
+    // The column names are fixed; the example rows come from the language file.
     echo "user,course,form,cycle,duedate\n";
-    echo "drsara,MED-RES-202,Course Specification,2026-2027 Second semester,2027-01-31\n";
-    echo "ahmed.hassan@example.edu,MED 201,Course Report,2026-2027 First semester,2027-02-15\n";
+    echo trim(get_string('csvtemplate_example', 'local_ncaaaforms')) . "\n";
     exit;
 }
 if ($action && $action !== 'template') {
@@ -159,14 +159,17 @@ if ($action && $action !== 'template') {
             header('Content-Disposition: attachment; filename="ncaaa_tracking_' . date('Ymd') . '.csv"');
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Faculty', 'Email', 'Course', 'Form', 'Cycle', 'Due date', 'Status', 'Overdue', 'Last update']);
+            fputcsv($out, array_map(function ($k) {
+                return get_string('trackcsv_' . $k, 'local_ncaaaforms');
+            }, ['faculty', 'email', 'course', 'form', 'cycle', 'duedate', 'status', 'overdue', 'lastupdate']));
             foreach ($rows as $r) {
                 fputcsv($out, [fullname($r->task), $r->task->email, $r->task->shortname . ' - ' .
                     format_string($r->task->fullname, true, ['escape' => false]),
                     get_string('type_' . $r->task->formtype, 'local_ncaaaforms'), $r->task->cycle,
                     $r->task->duedate ? date('Y-m-d', $r->task->duedate) : '',
-                    $r->status === 'notstarted' ? 'Not started' : get_string('status_' . $r->status, 'local_ncaaaforms'),
-                    $r->overdue ? 'Yes' : '', $r->doc ? date('Y-m-d H:i', $r->doc->timemodified) : '']);
+                    $r->status === 'notstarted' ? get_string('trackcsv_notstarted', 'local_ncaaaforms') :
+                        get_string('status_' . $r->status, 'local_ncaaaforms'),
+                    $r->overdue ? get_string('yes') : '', $r->doc ? date('Y-m-d H:i', $r->doc->timemodified) : '']);
             }
             fclose($out);
             exit;
@@ -513,10 +516,7 @@ if ($tab === 'board') {
                     'action' => 'deletetask', 'taskid' => $task->id, 'sesskey' => sesskey()]),
                     '<i class="fa fa-trash" aria-hidden="true"></i><span class="sr-only">' . get_string('delete') . '</span>',
                     ['class' => 'btn btn-sm btn-link text-danger mb-1', 'title' => get_string('deletetask', 'local_ncaaaforms'),
-                    'onclick' => 'return confirm(' . json_encode(get_string(
-                        'confirmdeletetask',
-                        'local_ncaaaforms'
-                    )) . ')']
+                    'data-ncf-confirm' => 'confirmdeletetask']
                 );
             }
             $last = $r->doc ? userdate($r->doc->timemodified, get_string('strftimedatetimeshort', 'langconfig')) : '-';
@@ -551,11 +551,7 @@ if ($tab === 'board') {
                 get_string('remindselected', 'local_ncaaaforms'),
                 ['type' => 'submit', 'name' => 'action', 'value' => 'remind', 'class' => 'btn btn-secondary']
             );
-            $PAGE->requires->js_amd_inline("
-                var all = document.getElementById('ncf-selall');
-                if (all) { all.addEventListener('change', function() {
-                    document.querySelectorAll('.ncf-taskcb').forEach(function(c) { c.checked = all.checked; });
-                }); }");
+            $PAGE->requires->js_call_amd('local_ncaaaforms/hub', 'init');
         }
         echo html_writer::end_tag('form');
     }

@@ -60,7 +60,7 @@ $html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:sc
     '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' .
     '<style>' . $css . '</style></head><body><div class="WordSection1">' .
     '<p class="ncf-inst">' . s($institution) . '</p>' . $body .
-    '<p class="ncf-foot">Version ' . (int)$doc->docversion . ' &middot; ' .
+    '<p class="ncf-foot">' . get_string('export_version', 'local_ncaaaforms', (int)$doc->docversion) . ' &middot; ' .
     get_string('status_' . $doc->status, 'local_ncaaaforms') . ' &middot; ' . userdate(time()) . '</p>' .
     '</div></body></html>';
 

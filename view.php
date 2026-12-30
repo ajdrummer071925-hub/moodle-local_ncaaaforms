@@ -133,132 +133,82 @@ $PAGE->set_title($doc->title);
 $PAGE->navbar->add(get_string('pluginname', 'local_ncaaaforms'), $listurl);
 $PAGE->navbar->add($doc->title);
 
+$PAGE->requires->js_call_amd('local_ncaaaforms/view', 'init');
 echo $OUTPUT->header();
 
 $author = $DB->get_record('user', ['id' => $doc->userid]);
-echo html_writer::start_div('ncf-viewhead d-flex flex-wrap justify-content-between align-items-start mb-3 ncf-noprint');
-echo html_writer::div(
-    html_writer::tag('h2', s($doc->title) . ' <small class="text-muted">v' . $doc->docversion . '</small>', ['class' => 'h4']) .
-    html_writer::span(get_string('status_' . $doc->status, 'local_ncaaaforms'), 'badge ncf-status-' . $doc->status . ' mr-2') .
-    html_writer::span(
-        get_string('author', 'local_ncaaaforms') . ': ' . ($author ? fullname($author) : '-') . ' &middot; ' .
-        get_string('lastmodified') . ': ' . userdate($doc->timemodified),
-        'small text-muted'
-    )
-);
 
-// Toolbar.
-$tb = '';
+// Header and toolbar.
+$buttons = [];
+$button = function (string $label, ?moodle_url $url, string $class, string $icon = '', string $action = '') use (&$buttons) {
+    $buttons[] = ['label' => $label, 'url' => $url ? $url->out(false) : '', 'class' => $class, 'icon' => $icon,
+        'action' => $action, 'islink' => (bool)$url];
+};
 if (workflow::can_edit($doc)) {
-    $tb .= html_writer::link(
-        new moodle_url('/local/ncaaaforms/edit.php', ['id' => $id]),
-        '<i class="fa fa-pencil" aria-hidden="true"></i> ' . get_string('edit'),
-        ['class' => 'btn btn-primary mr-1 mb-1']
-    );
+    $button(get_string('edit'), new moodle_url('/local/ncaaaforms/edit.php', ['id' => $id]), 'btn-primary', 'fa-pencil');
 }
 if ($doc->status === 'submitted' && ($isauthor || workflow::can_create($doc->formtype, $context))) {
-    $tb .= html_writer::link(
-        new moodle_url($PAGE->url, ['action' => 'withdraw', 'sesskey' => sesskey()]),
-        get_string('withdraw', 'local_ncaaaforms'),
-        ['class' => 'btn btn-outline-secondary mr-1 mb-1']
-    );
+    $button(get_string('withdraw', 'local_ncaaaforms'), new moodle_url($PAGE->url, ['action' => 'withdraw',
+        'sesskey' => sesskey()]), 'btn-outline-secondary');
 }
 if ($doc->status === 'approved' && workflow::can_create($doc->formtype, $context)) {
-    $tb .= html_writer::link(
-        new moodle_url($PAGE->url, ['action' => 'newversion', 'sesskey' => sesskey()]),
-        get_string('newversion', 'local_ncaaaforms'),
-        ['class' => 'btn btn-outline-primary mr-1 mb-1']
-    );
+    $button(get_string('newversion', 'local_ncaaaforms'), new moodle_url($PAGE->url, ['action' => 'newversion',
+        'sesskey' => sesskey()]), 'btn-outline-primary');
 }
 if (
     $doc->formtype === 'coursespec' && $doc->courseid && ($dcourse = $DB->get_record('course', ['id' => $doc->courseid]))
         && \local_ncaaaforms\setup::can_setup($dcourse)
 ) {
-    $tb .= html_writer::link(
-        new moodle_url('/local/ncaaaforms/setup.php', ['courseid' => $doc->courseid]),
-        '<i class="fa fa-magic" aria-hidden="true"></i> ' . get_string('setup_title', 'local_ncaaaforms'),
-        ['class' => 'btn btn-outline-primary mr-1 mb-1']
-    );
+    $button(get_string('setup_title', 'local_ncaaaforms'), new moodle_url(
+        '/local/ncaaaforms/setup.php',
+        ['courseid' => $doc->courseid]
+    ), 'btn-outline-primary', 'fa-magic');
 }
-$tb .= html_writer::link(
-    new moodle_url('/local/ncaaaforms/export.php', ['id' => $id, 'format' => 'pdf']),
-    '<i class="fa fa-file-pdf-o" aria-hidden="true"></i> ' . get_string('exportpdf', 'local_ncaaaforms'),
-    ['class' => 'btn btn-outline-danger mr-1 mb-1']
-);
-$tb .= html_writer::link(
-    new moodle_url('/local/ncaaaforms/export.php', ['id' => $id, 'format' => 'doc']),
-    '<i class="fa fa-file-word-o" aria-hidden="true"></i> ' . get_string('exportword', 'local_ncaaaforms'),
-    ['class' => 'btn btn-outline-secondary mr-1 mb-1']
-);
-$tb .= html_writer::tag(
-    'button',
-    '<i class="fa fa-print" aria-hidden="true"></i> ' . get_string('print', 'local_ncaaaforms'),
-    ['type' => 'button', 'class' => 'btn btn-outline-secondary mr-1 mb-1', 'onclick' => 'window.print()']
-);
+$button(get_string('exportpdf', 'local_ncaaaforms'), new moodle_url(
+    '/local/ncaaaforms/export.php',
+    ['id' => $id, 'format' => 'pdf']
+), 'btn-outline-danger', 'fa-file-pdf-o');
+$button(get_string('exportword', 'local_ncaaaforms'), new moodle_url(
+    '/local/ncaaaforms/export.php',
+    ['id' => $id, 'format' => 'doc']
+), 'btn-outline-secondary', 'fa-file-word-o');
+$button(get_string('print', 'local_ncaaaforms'), null, 'btn-outline-secondary', 'fa-print', 'ncf-print');
 if (
     ($doc->status === 'draft' && ($isauthor || workflow::can_create($doc->formtype, $context)))
         || has_capability('moodle/site:config', context_system::instance())
 ) {
-    $tb .= html_writer::link(
-        new moodle_url($PAGE->url, ['action' => 'delete', 'sesskey' => sesskey()]),
+    $button(
         get_string('delete'),
-        ['class' => 'btn btn-outline-danger mb-1']
+        new moodle_url($PAGE->url, ['action' => 'delete', 'sesskey' => sesskey()]),
+        'btn-outline-danger'
     );
 }
-echo html_writer::div($tb, 'text-right');
-echo html_writer::end_div();
+echo $OUTPUT->render_from_template('local_ncaaaforms/doc_header', [
+    'title' => $doc->title,
+    'version' => (int)$doc->docversion,
+    'status' => $doc->status,
+    'statuslabel' => get_string('status_' . $doc->status, 'local_ncaaaforms'),
+    'author' => $author ? fullname($author) : '-',
+    'modified' => userdate($doc->timemodified),
+    'buttons' => $buttons,
+]);
 
 // Review panel.
 if ($reviewactions) {
-    echo html_writer::start_div('card ncf-reviewpanel mb-3 ncf-noprint');
-    echo html_writer::div(get_string('reviewpanel', 'local_ncaaaforms'), 'card-header font-weight-bold');
-    echo html_writer::start_div('card-body');
-    echo html_writer::tag('p', get_string('reviewpanel_help', 'local_ncaaaforms'), ['class' => 'small text-muted']);
-    echo html_writer::start_tag('form', ['method' => 'post', 'id' => 'ncf-reviewform', 'action' => $PAGE->url->out(false)]);
-    echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
-    echo html_writer::label(
-        get_string('overallcomment', 'local_ncaaaforms'),
-        'ncf-comment',
-        false,
-        ['class' => 'font-weight-bold']
-    );
-    echo html_writer::tag('textarea', '', ['name' => 'comment', 'id' => 'ncf-comment', 'class' => 'form-control mb-2',
-        'rows' => 3]);
-    if (in_array('approve', $reviewactions)) {
-        $councils = ['' => get_string('choosedots')];
-        foreach (lists::get('councils') as $c) {
-            $councils[$c] = $c;
-        }
-        echo html_writer::start_div('form-row');
-        echo html_writer::div(
-            html_writer::label('Council / Committee', 'ncf-council') .
-            html_writer::select($councils, 'council', '', false, ['id' => 'ncf-council', 'class' => 'custom-select']),
-            'col-md-5 mb-2'
-        );
-        echo html_writer::div(
-            html_writer::label('Reference No.', 'ncf-ref') .
-            html_writer::empty_tag('input', ['type' => 'text', 'name' => 'reference', 'id' => 'ncf-ref',
-                'class' => 'form-control']),
-            'col-md-4 mb-2'
-        );
-        echo html_writer::div(html_writer::label(get_string('date'), 'ncf-date') .
-            html_writer::empty_tag('input', ['type' => 'date', 'name' => 'approvaldate', 'id' => 'ncf-date',
-                'class' => 'form-control', 'value' => date('Y-m-d')]), 'col-md-3 mb-2');
-        echo html_writer::end_div();
-    }
-    $btns = '';
-    foreach ($reviewactions as $a) {
-        $cls = ['approve' => 'btn-success', 'endorse' => 'btn-primary', 'return' => 'btn-warning'][$a];
-        $btns .= html_writer::tag(
-            'button',
-            get_string('action_' . $a, 'local_ncaaaforms'),
-            ['type' => 'submit', 'name' => 'action', 'value' => $a, 'class' => 'btn ' . $cls . ' mr-2']
-        );
-    }
-    echo html_writer::div($btns, 'mt-2');
-    echo html_writer::end_tag('form');
-    echo html_writer::end_div();
-    echo html_writer::end_div();
+    $councils = array_map(function ($c) {
+        return ['value' => $c];
+    }, lists::get('councils'));
+    echo $OUTPUT->render_from_template('local_ncaaaforms/review_panel', [
+        'actionurl' => $PAGE->url->out(false),
+        'sesskey' => sesskey(),
+        'canapprove' => in_array('approve', $reviewactions),
+        'councils' => $councils,
+        'today' => date('Y-m-d'),
+        'actions' => array_map(function ($a) {
+            return ['action' => $a, 'label' => get_string('action_' . $a, 'local_ncaaaforms'),
+                'class' => ['approve' => 'btn-success', 'endorse' => 'btn-primary', 'return' => 'btn-warning'][$a]];
+        }, $reviewactions),
+    ]);
 }
 
 echo renderview::render($doc, !empty($reviewactions));

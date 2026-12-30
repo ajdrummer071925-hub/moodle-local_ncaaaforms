@@ -342,41 +342,5 @@ $keywords = [
     'peer' => ['peer', 'group', 'discussion', 'pbl'], 'discussion' => ['discussion', 'forum'], 'case' => ['case', 'pbl'],
     'reflection' => ['reflection', 'portfolio'],
 ];
-$js = 'var KW = ' . json_encode($keywords) . ';
-var form = document.getElementById("ncf-setup");
-if (!form) { return; }
-var heads = Array.prototype.slice.call(form.querySelectorAll("thead th[data-methods]"));
-function check() {
-    var none = [];
-    heads.forEach(function(th, i) {
-        var any = Array.prototype.some.call(form.querySelectorAll("tbody tr"), function(tr) {
-            return tr.querySelectorAll("input.ncf-link")[i].checked;
-        });
-        if (!any) { none.push("CLO " + th.querySelector("span").textContent.trim()); }
-    });
-    document.getElementById("ncf-setup-warn").textContent = none.length ?
-        ' . json_encode(get_string('setup_unassessed', 'local_ncaaaforms')) . ' + " " + none.join(", ") : "";
-}
-document.getElementById("ncf-suggest").addEventListener("click", function() {
-    var n = 0;
-    form.querySelectorAll("tbody tr").forEach(function(tr) {
-        var name = tr.querySelector("[data-name]").getAttribute("data-name");
-        var boxes = tr.querySelectorAll("input.ncf-link");
-        heads.forEach(function(th, i) {
-            var m = th.getAttribute("data-methods");
-            var hit = Object.keys(KW).some(function(k) {
-                return m.indexOf(k) >= 0 && KW[k].some(function(w) {
-                    return new RegExp("(^|[^a-z])" + w + "s?([^a-z]|$)").test(name);
-                });
-            });
-            if (hit && !boxes[i].checked) { boxes[i].checked = true; n++; }
-        });
-    });
-    document.getElementById("ncf-suggest-msg").textContent = ' .
-    json_encode(get_string('setup_suggested', 'local_ncaaaforms')) . '.replace("{n}", n);
-    check();
-});
-form.addEventListener("change", check);
-check();';
-$PAGE->requires->js_amd_inline('(function(){' . $js . '})();');
+$PAGE->requires->js_call_amd('local_ncaaaforms/setup', 'init', [$keywords]);
 echo $OUTPUT->footer();
