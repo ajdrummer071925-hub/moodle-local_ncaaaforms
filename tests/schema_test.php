@@ -61,4 +61,28 @@ final class schema_test extends \advanced_testcase {
             'report_date' => '2026-12-01', 'plo_results' => [['code' => 'K1', 'plo' => 'x', 'target' => 70, 'actual' => 80]]];
         $this->assertLessThan(count($missing), count(schema::missing_required($s, $data)));
     }
+
+    /**
+     * Every text of every form comes from the language file, and fixed options keep their stored value.
+     */
+    public function test_texts_come_from_language_file(): void {
+        $sm = get_string_manager();
+        foreach (schema::TYPES as $type) {
+            $json = json_decode(file_get_contents(__DIR__ . '/../forms/' . $type . '.json'), true);
+            array_walk_recursive($json, function ($v, $k) use ($sm, $type) {
+                if (
+                    in_array($k, ['title', 'label', 'note', 'help', 'rowheader', 'emptytext', 'viewlabel', 'code'], true)
+                        && is_string($v) && preg_match('/^fo?_[a-z0-9_]+$/', $v)
+                ) {
+                    $this->assertTrue($sm->string_exists($v, 'local_ncaaaforms'), "$type: missing string $v");
+                }
+            });
+        }
+        $spec = schema::get('coursespec');
+        $field = $spec['sections'][1]['fields'][4];
+        $this->assertSame('course_type_b', $field['key']);
+        $this->assertSame('Required', $field['options'][0]['value']);
+        $this->assertSame('Elective', schema::option_label($field, 'Elective'));
+        $this->assertSame('Something else', schema::option_label($field, 'Something else'));
+    }
 }
