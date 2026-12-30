@@ -1,0 +1,40 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ncaaaforms/stats
+
+    A row of figures with a label under each (PLO dashboard, KPI tracker).
+
+    Context variables required for this template:
+    * stats - Figures: num, label
+
+    Example context (json):
+    {
+        "stats": [
+            {"num": "5 / 8", "label": "PLOs at or above the 70% target"},
+            {"num": "12 / 14", "label": "Course Reports submitted"}
+        ]
+    }
+}}
+<div class="ncf-plostats">
+    {{#stats}}
+        <div class="ncf-stat">
+            <div class="ncf-statnum">{{num}}</div>
+            <div class="ncf-statlabel">{{label}}</div>
+        </div>
+    {{/stats}}
+</div>

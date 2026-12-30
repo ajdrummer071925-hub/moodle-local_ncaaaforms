@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ncaaaforms/evidence_index
+
+    Index page (index.html) of the accreditation evidence pack ZIP. It is a standalone HTML file.
+
+    Context variables required for this template:
+    * program - Program name
+    * institution - Institution name
+    * year - Academic year, may be empty
+    * title - Page title
+    * generated - When the pack was generated
+    * hasmissing - Whether some documents are missing
+    * missing - Missing documents (strings)
+    * folders - Folders, each with name and rows (href, title, status, approved)
+
+    Example context (json):
+    {
+        "program": "Bachelor of Science in Nursing (BSN)",
+        "institution": "Demo University",
+        "year": "2026-2027",
+        "title": "NCAAA evidence - Bachelor of Science in Nursing (BSN)",
+        "generated": "generated 30 December 2026, 9:00 AM",
+        "hasmissing": true,
+        "missing": ["Course Report of NURS 201"],
+        "folders": [
+            {"name": "Program Specification", "rows": [
+                {"href": "1%20Program%20Specification/BSN%20v2.pdf", "title": "BSN", "status": "Approved",
+                    "approved": "1 December 2026"}
+            ]}
+        ]
+    }
+}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<style>
+body{font-family:Arial,sans-serif;margin:32px;color:#1d2b30}
+h1{color:#003A48;margin-bottom:4px}
+h2{color:#2C6C46;border-bottom:2px solid #C2A97E;padding-bottom:4px;margin-top:28px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #ccd;padding:6px 8px;text-align:left}
+th{background:#eef3f4}
+.miss{background:#fff4e5;border-left:4px solid #c27c0e;padding:10px 14px}
+.sub{color:#5a6b70}
+</style>
+</head>
+<body>
+<h1>{{#str}} evi_heading, local_ncaaaforms {{/str}}</h1>
+<div class="sub">{{institution}} &middot; {{program}}{{#year}} &middot; {{year}}{{/year}} &middot; {{generated}}</div>
+{{#hasmissing}}
+<h2>{{#str}} evi_missing, local_ncaaaforms {{/str}}</h2>
+<div class="miss"><ul>{{#missing}}<li>{{.}}</li>{{/missing}}</ul></div>
+{{/hasmissing}}
+{{#folders}}
+<h2>{{name}}</h2>
+<table>
+<tr><th>{{#str}} evi_document, local_ncaaaforms {{/str}}</th><th>{{#str}} evi_status, local_ncaaaforms {{/str}}</th><th>{{#str}} evi_approved, local_ncaaaforms {{/str}}</th></tr>
+{{#rows}}
+<tr><td><a href="{{href}}">{{title}}</a></td><td>{{status}}</td><td>{{approved}}</td></tr>
+{{/rows}}
+</table>
+{{/folders}}
+</body>
+</html>

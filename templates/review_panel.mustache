@@ -1,0 +1,78 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ncaaaforms/review_panel
+
+    Review panel of a submitted document: overall comment, approval details and the review actions.
+    Per-section reviewer notes are rendered in the document and belong to the form "ncf-reviewform".
+
+    Context variables required for this template:
+    * actionurl - Form action URL
+    * sesskey - Session key
+    * canapprove - Whether the approval details are shown
+    * councils - Approving councils (value)
+    * today - Today's date (Y-m-d)
+    * actions - Review actions: action, label, class
+
+    Example context (json):
+    {
+        "actionurl": "https://example.com/local/ncaaaforms/view.php?id=1",
+        "sesskey": "abc123",
+        "canapprove": true,
+        "councils": [{"value": "College Council"}, {"value": "University Council"}],
+        "today": "2026-12-30",
+        "actions": [
+            {"action": "approve", "label": "Approve", "class": "btn-success"},
+            {"action": "return", "label": "Return for changes", "class": "btn-warning"}
+        ]
+    }
+}}
+<div class="card ncf-reviewpanel mb-3 ncf-noprint">
+    <div class="card-header font-weight-bold">{{#str}} reviewpanel, local_ncaaaforms {{/str}}</div>
+    <div class="card-body">
+        <p class="small text-muted">{{#str}} reviewpanel_help, local_ncaaaforms {{/str}}</p>
+        <form method="post" id="ncf-reviewform" action="{{actionurl}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <label for="ncf-comment" class="font-weight-bold">{{#str}} overallcomment, local_ncaaaforms {{/str}}</label>
+            <textarea name="comment" id="ncf-comment" class="form-control mb-2" rows="3"></textarea>
+            {{#canapprove}}
+                <div class="form-row">
+                    <div class="col-md-5 mb-2">
+                        <label for="ncf-council">{{#str}} approval_council, local_ncaaaforms {{/str}}</label>
+                        <select name="council" id="ncf-council" class="custom-select">
+                            <option value="">{{#str}} choosedots {{/str}}</option>
+                            {{#councils}}<option value="{{value}}">{{value}}</option>{{/councils}}
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label for="ncf-ref">{{#str}} approval_reference, local_ncaaaforms {{/str}}</label>
+                        <input type="text" name="reference" id="ncf-ref" class="form-control">
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label for="ncf-date">{{#str}} date {{/str}}</label>
+                        <input type="date" name="approvaldate" id="ncf-date" class="form-control" value="{{today}}">
+                    </div>
+                </div>
+            {{/canapprove}}
+            <div class="mt-2">
+                {{#actions}}
+                    <button type="submit" name="action" value="{{action}}" class="btn {{class}} mr-2">{{label}}</button>
+                {{/actions}}
+            </div>
+        </form>
+    </div>
+</div>

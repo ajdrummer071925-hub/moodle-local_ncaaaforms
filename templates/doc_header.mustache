@@ -1,0 +1,63 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ncaaaforms/doc_header
+
+    Title, status and toolbar of a document page.
+
+    Context variables required for this template:
+    * title - Document title
+    * version - Version number
+    * status - Status code (draft, submitted, endorsed, approved, returned)
+    * statuslabel - Status in words
+    * author - Author's name
+    * modified - Last modified date
+    * buttons - Toolbar buttons: label, url, class, icon, action, islink
+
+    Example context (json):
+    {
+        "title": "NURS 201 - Adult Health Nursing",
+        "version": 2,
+        "status": "approved",
+        "statuslabel": "Approved",
+        "author": "Sara Ali",
+        "modified": "Tuesday, 29 December 2026, 10:00 AM",
+        "buttons": [
+            {"label": "Export PDF", "url": "https://example.com/export.php?id=1", "class": "btn-outline-danger",
+                "icon": "fa-file-pdf-o", "action": "", "islink": true},
+            {"label": "Print", "url": "", "class": "btn-outline-secondary", "icon": "fa-print", "action": "ncf-print",
+                "islink": false}
+        ]
+    }
+}}
+<div class="ncf-viewhead d-flex flex-wrap justify-content-between align-items-start mb-3 ncf-noprint">
+    <div>
+        <h2 class="h4">{{title}} <small class="text-muted">v{{version}}</small></h2>
+        <span class="badge ncf-status-{{status}} mr-2">{{statuslabel}}</span>
+        <span class="small text-muted">{{#str}} author, local_ncaaaforms {{/str}}: {{author}} &middot; {{#str}} lastmodified {{/str}}: {{modified}}</span>
+    </div>
+    <div class="text-right">
+        {{#buttons}}
+            {{#islink}}
+                <a href="{{url}}" class="btn {{class}} mr-1 mb-1">{{#icon}}<i class="fa {{icon}}" aria-hidden="true"></i> {{/icon}}{{label}}</a>
+            {{/islink}}
+            {{^islink}}
+                <button type="button" class="btn {{class}} mr-1 mb-1"{{#action}} data-action="{{action}}"{{/action}}>{{#icon}}<i class="fa {{icon}}" aria-hidden="true"></i> {{/icon}}{{label}}</button>
+            {{/islink}}
+        {{/buttons}}
+    </div>
+</div>
